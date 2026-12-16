@@ -1,5 +1,23 @@
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 const header = document.querySelector('header');
+const main = document.querySelector('main');
+
+// Moscow time (UTC+3). Recheck on return from sleep and at the year boundary.
+const copyright = document.querySelector('.copyright');
+let yearTimer;
+function updateYear() {
+  clearTimeout(yearTimer);
+  if (document.hidden) return;
+  const now = Date.now() + 3 * 60 * 60 * 1000;
+  const year = new Date(now).getUTCFullYear();
+  const label = '© ' + year;
+  if (copyright.textContent !== label) copyright.textContent = label;
+  // Delays above the browser's signed 32-bit limit would fire immediately.
+  yearTimer = setTimeout(updateYear, Math.min(Date.UTC(year + 1, 0, 1) - now, 2_000_000_000));
+}
+document.addEventListener('visibilitychange', updateYear);
+updateYear();
+
 const menu = document.querySelector('.menu'),
   nav = document.querySelector('nav');
 const theme = document.querySelector('.appearance');
@@ -150,22 +168,23 @@ function movingPill(group, selection) {
     }
   }
   reduced.addEventListener('change', () => sync(true));
-  new MutationObserver(() => sync()).observe(group, {
-    subtree: true,
-    attributes: true,
-    attributeFilter: ['aria-pressed', 'aria-current'],
-  });
   const size = new ResizeObserver(() => sync(true));
   size.observe(group);
   for (const item of group.querySelectorAll('button,a')) size.observe(item);
   new MutationObserver((records) => {
+    let changedItems = false;
     for (const record of records) {
+      if (record.type !== 'childList' || record.target !== group) continue;
+      changedItems = true;
       for (const node of record.addedNodes) if (node.nodeType === 1) size.observe(node);
       for (const node of record.removedNodes) if (node.nodeType === 1) size.unobserve(node);
     }
-    sync(true);
-  }).observe(group, { childList: true });
-  sync(true);
+    sync(changedItems);
+  }).observe(group, {
+    subtree: true,
+    childList: true,
+    attributeFilter: ['aria-pressed', 'aria-current'],
+  });
 }
 for (const group of document.querySelectorAll('.filters, .scenarios')) {
   movingPill(group, 'button[aria-pressed="true"]');
@@ -177,13 +196,24 @@ let sections = [],
   current = null,
   locked = false,
   idleTimer,
-  scrollFrame;
+  scrollFrame,
+  boundary,
+  pageEnd;
+const layout = new ResizeObserver(invalidateLayout);
+function invalidateLayout() {
+  boundary = undefined;
+  scheduleUpdate();
+}
 function indexSections() {
   sections = Array.from(nav.querySelectorAll('a[href^="#"]'), (link) => ({
     link,
     section: document.getElementById(decodeURIComponent(link.hash.slice(1))),
   })).filter((entry) => entry.section);
-  scheduleUpdate();
+  layout.disconnect();
+  layout.observe(document.body);
+  layout.observe(header);
+  for (const child of main.children) layout.observe(child);
+  invalidateLayout();
 }
 function selectSection(link) {
   if (current === link) return;
@@ -193,20 +223,24 @@ function selectSection(link) {
 }
 function updateHeader() {
   scrollFrame = 0;
-  header.classList.toggle('scrolled', scrollY > 3);
+  const y = scrollY;
+  header.classList.toggle('scrolled', y > 3);
   if (locked) return;
-  const line = header.offsetHeight + Math.min(145, innerHeight * 0.2);
-  let active = null,
-    nearest = -Infinity;
-  const atEnd = scrollY + innerHeight >= document.documentElement.scrollHeight - 2;
-  for (const { section, link } of sections) {
-    const rect = section.getBoundingClientRect();
-    if (rect.height && rect.top > nearest && (rect.top <= line || atEnd)) {
-      active = link;
-      nearest = rect.top;
+  // Section positions are stable while scrolling. Measure only after layout changes.
+  if (boundary === undefined) {
+    boundary = header.offsetHeight + Math.min(145, innerHeight * 0.2);
+    pageEnd = document.documentElement.scrollHeight - innerHeight - 2;
+    for (const item of sections) {
+      const rect = item.section.getBoundingClientRect();
+      item.top = rect.height ? rect.top + y : -Infinity;
     }
   }
-  selectSection(active);
+  const line = y >= pageEnd ? Infinity : y + boundary;
+  let active = null;
+  for (const item of sections) {
+    if (item.top <= line && item.top > (active?.top ?? -Infinity)) active = item;
+  }
+  selectSection(active?.link ?? null);
 }
 function scheduleUpdate() {
   if (!scrollFrame) scrollFrame = requestAnimationFrame(updateHeader);
@@ -260,10 +294,9 @@ for (const type of ['wheel', 'touchstart', 'pointerdown', 'keydown']) {
     { passive: true },
   );
 }
-window.addEventListener('resize', scheduleUpdate);
+window.addEventListener('resize', invalidateLayout);
 matchMedia('(max-width:780px)').addEventListener('change', () => toggleMenu(false));
-window.addEventListener('pageshow', scheduleUpdate);
-new ResizeObserver(scheduleUpdate).observe(document.querySelector('main'));
+window.addEventListener('pageshow', invalidateLayout);
 const indexObserver = new MutationObserver(indexSections);
 indexObserver.observe(nav, {
   childList: true,
@@ -271,7 +304,7 @@ indexObserver.observe(nav, {
   attributes: true,
   attributeFilter: ['href'],
 });
-indexObserver.observe(document.querySelector('main'), { childList: true });
+indexObserver.observe(main, { childList: true });
 indexSections();
 
 const services = document.querySelectorAll('.service-title');
@@ -280,6 +313,7 @@ services.forEach((button) =>
     if (button.getAttribute('aria-expanded') === 'true') return;
     services.forEach((other) => {
       const active = other === button;
+      if (!active && other.getAttribute('aria-expanded') === 'false') return;
       other.setAttribute('aria-expanded', String(active));
       other.setAttribute('aria-disabled', String(active));
       document
@@ -288,9 +322,33 @@ services.forEach((button) =>
     });
   }),
 );
+// Leave the first row to native loading. Fetch later previews as they approach
+// the viewport, including after filtering or jumping directly to the gallery.
+function loadPreview(img) {
+  img.src = img.dataset.src;
+  img.removeAttribute('data-src');
+}
+const previews = document.querySelectorAll('.image img[data-src]');
+if ('IntersectionObserver' in window) {
+  const loader = new IntersectionObserver(
+    (entries) => {
+      for (const { target, isIntersecting } of entries) {
+        if (!isIntersecting) continue;
+        loader.unobserve(target);
+        loadPreview(target);
+      }
+    },
+    { rootMargin: '360px 0px' },
+  );
+  for (const img of previews) loader.observe(img);
+} else {
+  for (const img of previews) loadPreview(img);
+}
+
 const tabs = document.querySelectorAll('[data-filter]'),
   cards = document.querySelectorAll('.project');
 const gallery = document.querySelector('.gallery');
+const projectCount = document.querySelector('.count');
 let pending;
 tabs.forEach(
   (tab) =>
@@ -306,7 +364,7 @@ tabs.forEach(
             card.hidden = tab.dataset.filter !== 'all' && card.dataset.type !== tab.dataset.filter;
             if (!card.hidden) count++;
           });
-          document.querySelector('.count').textContent = count;
+          projectCount.textContent = count;
           gallery.classList.remove('changing');
         },
         reduced.matches ? 0 : 155,
@@ -406,6 +464,7 @@ function setupDemo() {
   ];
   const demo = document.querySelector('.demo');
   const choices = document.querySelectorAll('.scenarios button');
+  const title = demo.querySelector('h3');
   const chat = demo.querySelector('.dialogue');
   const status = demo.querySelector('.outcome span');
   const playback = demo.querySelector('.playback');
@@ -481,7 +540,7 @@ function setupDemo() {
     example = next;
     paused = false;
     index = 0;
-    demo.querySelector('h3').textContent = example.title;
+    title.textContent = example.title;
     example.rows.forEach((row) => row.classList.remove('sent'));
     example.script.removeAttribute('aria-hidden');
     do {

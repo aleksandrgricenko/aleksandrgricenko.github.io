@@ -4,6 +4,11 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <title>Александр — fullstack-разработчик · Сайты и AI-агенты</title>
+    <link rel="stylesheet" href="style.css?v=14" />
+    <link rel="preload" href="cyrillic.woff2?v=2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="latin.woff2?v=2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="avatar.webp" as="image" fetchpriority="high" />
+    <script defer src="main.js?v=14"></script>
     <meta
       name="description"
       content="Александр, fullstack-разработчик. Сайты, веб-приложения, боты и автоматизация работы с заявками. Десять демонстрационных проектов."
@@ -58,8 +63,6 @@
         apply();
       })();
     </script>
-    <link rel="stylesheet" href="style.css?v=13" />
-    <script defer src="main.js?v=13"></script>
   </head>
   <body id="top">
     <svg
@@ -88,19 +91,17 @@
         ><a href="#process">Как работаю</a>
       </nav>
       <div class="tools">
-        <div class="theme">
-          <button class="appearance" aria-label="Сменить тему">
-            <svg viewBox="0 0 24 24" aria-hidden="true" class="sun">
-              <circle cx="12" cy="12" r="4.5" />
-              <path
-                d="M12 1v3m0 16v3M1 12h3m16 0h3M4 4l2.2 2.2m11.6 11.6L20 20M4 20l2.2-2.2M17.8 6.2 20 4"
-              />
-            </svg>
-            <svg viewBox="0 0 24 24" aria-hidden="true" class="moon">
-              <path d="M21.3 14.3A9.6 9.6 0 0 1 9.7 2.7 9.6 9.6 0 1 0 21.3 14.3Z" />
-            </svg>
-          </button>
-        </div>
+        <button class="appearance" aria-label="Сменить тему">
+          <svg viewBox="0 0 24 24" aria-hidden="true" class="sun">
+            <circle cx="12" cy="12" r="4.5" />
+            <path
+              d="M12 1v3m0 16v3M1 12h3m16 0h3M4 4l2.2 2.2m11.6 11.6L20 20M4 20l2.2-2.2M17.8 6.2 20 4"
+            />
+          </svg>
+          <svg viewBox="0 0 24 24" aria-hidden="true" class="moon">
+            <path d="M21.3 14.3A9.6 9.6 0 0 1 9.7 2.7 9.6 9.6 0 1 0 21.3 14.3Z" />
+          </svg>
+        </button>
         <a class="pill reach" href="#contact">Связаться</a>
         <button class="menu" aria-label="Меню" aria-expanded="false" aria-controls="nav"></button>
       </div>
@@ -163,6 +164,7 @@
                 width="1280"
                 height="720"
                 loading="lazy"
+                fetchpriority="low"
                 decoding="async"
                 alt=""
               /><span>Открыть сайт</span>
@@ -183,6 +185,7 @@
                 width="1280"
                 height="720"
                 loading="lazy"
+                fetchpriority="low"
                 decoding="async"
                 alt=""
               /><span>Открыть сайт</span>
@@ -198,11 +201,13 @@
             data-type="site"
           >
             <div class="image">
+              <noscript><img src="domenta.webp" width="1280" height="720" alt="" /></noscript>
               <img
-                src="domenta.webp"
+                data-src="domenta.webp"
                 width="1280"
                 height="720"
                 loading="lazy"
+                fetchpriority="low"
                 decoding="async"
                 alt=""
               /><span>Открыть сайт</span>
@@ -218,11 +223,13 @@
             data-type="ai"
           >
             <div class="image">
+              <noscript><img src="lead-konveyer.webp" width="1280" height="720" alt="" /></noscript>
               <img
-                src="lead-konveyer.webp"
+                data-src="lead-konveyer.webp"
                 width="1280"
                 height="720"
                 loading="lazy"
+                fetchpriority="low"
                 decoding="async"
                 alt=""
               /><span>Открыть сайт</span>
@@ -238,11 +245,13 @@
             data-type="site"
           >
             <div class="image">
+              <noscript><img src="sozvon.webp" width="1280" height="720" alt="" /></noscript>
               <img
-                src="sozvon.webp"
+                data-src="sozvon.webp"
                 width="1280"
                 height="720"
                 loading="lazy"
+                fetchpriority="low"
                 decoding="async"
                 alt=""
               /><span>Открыть сайт</span>
@@ -258,11 +267,13 @@
             data-type="site"
           >
             <div class="image">
+              <noscript><img src="svetlo.webp" width="1280" height="720" alt="" /></noscript>
               <img
-                src="svetlo.webp"
+                data-src="svetlo.webp"
                 width="1280"
                 height="720"
                 loading="lazy"
+                fetchpriority="low"
                 decoding="async"
                 alt=""
               /><span>Открыть сайт</span>
@@ -278,11 +289,13 @@
             data-type="ai"
           >
             <div class="image">
+              <noscript><img src="nastavnik.webp" width="1280" height="720" alt="" /></noscript>
               <img
-                src="nastavnik.webp"
+                data-src="nastavnik.webp"
                 width="1280"
                 height="720"
                 loading="lazy"
+                fetchpriority="low"
                 decoding="async"
                 alt=""
               /><span>Открыть сайт</span>
@@ -298,11 +311,13 @@
             data-type="site"
           >
             <div class="image">
+              <noscript><img src="tropa-severa.webp" width="1280" height="720" alt="" /></noscript>
               <img
-                src="tropa-severa.webp"
+                data-src="tropa-severa.webp"
                 width="1280"
                 height="720"
                 loading="lazy"
+                fetchpriority="low"
                 decoding="async"
                 alt=""
               /><span>Открыть сайт</span>
@@ -318,11 +333,13 @@
             data-type="site"
           >
             <div class="image">
+              <noscript><img src="belogorye.webp" width="1280" height="720" alt="" /></noscript>
               <img
-                src="belogorye.webp"
+                data-src="belogorye.webp"
                 width="1280"
                 height="720"
                 loading="lazy"
+                fetchpriority="low"
                 decoding="async"
                 alt=""
               /><span>Открыть сайт</span>
@@ -338,11 +355,13 @@
             data-type="ai"
           >
             <div class="image">
+              <noscript><img src="aivi.webp" width="1280" height="720" alt="" /></noscript>
               <img
-                src="aivi.webp"
+                data-src="aivi.webp"
                 width="1280"
                 height="720"
                 loading="lazy"
+                fetchpriority="low"
                 decoding="async"
                 alt=""
               /><span>Открыть сайт</span>
