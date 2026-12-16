@@ -20,6 +20,7 @@
   --line: #ced1d6;
   --tint: #e8effa;
   --wide: min(87%, 1320px);
+  --step-size: clamp(1.35rem, 2.05vw, 2rem);
   --ease: cubic-bezier(0.22, 0.72, 0.2, 1);
   color-scheme: light;
 }
@@ -249,13 +250,9 @@ h2 {
   line-height: 1.08;
 }
 .count {
-  display: inline-block;
+  display: inline-grid;
   vertical-align: top;
-  font-size: 0.39em;
-  letter-spacing: -0.04em;
-  margin: 0.16em 0 0 0.35em;
-  color: var(--blue);
-  font-weight: 560;
+  margin: 0.2em 0 0 0.5em;
 }
 .filters {
   border-radius: 99px;
@@ -369,13 +366,13 @@ h2 {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  font-size: clamp(1.35rem, 2.05vw, 2rem);
   letter-spacing: -0.035em;
   font-weight: 530;
   line-height: 1.22;
   gap: 12px;
 }
 .service-title {
+  font-size: clamp(1.35rem, 2.05vw, 2rem);
   width: 100%;
   text-align: left;
   padding: 24px 0;
@@ -422,6 +419,7 @@ h2 {
   counter-increment: step;
 }
 .steps h3 {
+  font-size: var(--step-size);
   position: relative;
   justify-content: flex-start;
   padding-left: var(--number-width);
@@ -433,14 +431,16 @@ h2 {
   top: 0;
   left: 0;
   display: grid;
+}
+.count,
+.steps h3::before {
   place-items: center;
-  box-sizing: border-box;
   width: 1.82em;
   height: 1.82em;
   border-radius: 50%;
   background-color: var(--button);
   color: white;
-  font-size: 0.67em;
+  font-size: calc(var(--step-size) * 0.67);
   font-weight: 550;
   line-height: 1;
   letter-spacing: 0;
@@ -459,8 +459,8 @@ h2 {
   .steps {
     --number-width: 36px;
   }
-  .steps h3 {
-    font-size: clamp(1.25rem, 5.65vw, 1.35rem);
+  :root {
+    --step-size: clamp(1.25rem, 5.65vw, 1.35rem);
   }
   .steps p {
     margin-left: 0;
@@ -643,6 +643,8 @@ nav,
   transition: background-color 0.34s;
 }
 .glider {
+  top: 0;
+  left: 0;
   background: var(--ink);
   position: absolute;
   pointer-events: none;
@@ -655,7 +657,12 @@ nav,
 }
 .tracking .glider {
   opacity: 1;
-  transition: background-color 0.3s;
+  --slide: var(--slide-time, 0ms) cubic-bezier(0.32, 0, 0.2, 1);
+  transition:
+    transform var(--slide),
+    width var(--slide),
+    height var(--slide),
+    background-color 0.3s;
 }
 .filters.tracking button,
 .scenarios.tracking button,
@@ -681,7 +688,6 @@ footer,
 .contact,
 .steps li,
 .service,
-.count,
 h1 span {
   transition:
     color 0.3s,

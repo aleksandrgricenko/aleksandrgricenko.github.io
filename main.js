@@ -24,127 +24,36 @@ document.addEventListener('keydown', (e) => {
   }
 });
 
-// Draw a single opaque shape. Mirror one smooth quarter about both axes,
-// swapping the axes when the liquid moves between rows.
-function liquidMask(width, height, vertical, flow) {
-  const length = vertical ? height : width;
-  const half = (vertical ? width : height) / 2;
-  const radius = Math.min(length / 2, half) * (1 - (vertical ? 0.68 : 0.03) * flow);
-  const bow = vertical ? length * 0.125 * flow : 0;
-  const rise = vertical ? Math.min(half, radius + length * 0.14 * flow) : radius;
-  const edge = vertical ? Math.min(half * 0.055, 6) * flow : 0;
-  const waist = edge + (vertical ? Math.min(length * 0.055, 5) : half * 0.28) * flow;
-  const shoulder = bow + radius;
-  const shape = [
-    [0, half],
-    [0, half * 0.62 + (edge + rise) * 0.38],
-    [bow, half * 0.38 + (edge + rise) * 0.62],
-    [bow, edge + rise],
-    [bow, edge + rise * 0.448],
-    [shoulder - radius * 0.552, edge],
-    [shoulder, edge],
-    [shoulder + (length / 2 - shoulder) * 0.44, edge],
-    [length / 2 - (length / 2 - shoulder) * 0.48, waist],
-    [length / 2, waist],
-  ];
-  const path = [];
-  for (let side = 0; side < 4; side++) {
-    const points = side % 2 ? [...shape].reverse() : shape;
-    for (const [x, y] of points.slice(side ? 1 : 0)) {
-      const u = side === 1 || side === 2 ? length - x : x;
-      const v = side >= 2 ? 2 * half - y : y;
-      path.push(vertical ? [v, u] : [u, v]);
-    }
-  }
-  const coords = path.map(([x, y]) => x.toFixed(2) + ' ' + y.toFixed(2));
-  return 'path("M' + coords.shift() + ' C' + coords.join(' ') + ' Z")';
-}
-
-function flowTo(bubble, from, to, previousMask) {
-  const dx = to.x + to.w / 2 - (from.x + from.w / 2);
-  const dy = to.y + to.h / 2 - (from.y + from.h / 2);
-  const vertical = Math.abs(dy) > Math.abs(dx);
-  const distance = Math.max(Math.abs(dx), Math.abs(dy));
-  const mix = (a, b, t) => a + (b - a) * t;
-  const canShape = CSS.supports('clip-path', 'path("M0 0H1V1Z")');
-  // The leading edge gets ahead of the centre, then the tail catches up.
-  // Limit accumulated stretch if the destination changes mid-flight.
-  const span = vertical ? from.h : from.w;
-  const goal = vertical ? to.h : to.w;
-  const room = distance - Math.abs(span - goal) / 2;
-  const limit = vertical ? to.h * 0.58 - Math.max(0, from.h - to.h) * 0.6 : to.h * 1.45;
-  const stretch = Math.max(0, Math.min(room * 0.46, limit));
-  const frames = [0, 0.22, 0.5, 0.78, 1].map((t) => {
-    const wave = 4 * t * (1 - t);
-    const extra = wave * stretch;
-    const w = mix(from.w, to.w, t) + (vertical ? 0 : extra);
-    const h = mix(from.h, to.h, t) + (vertical ? extra : 0);
-    const frame = {
-      offset: t,
-      left: mix(from.x, to.x, t) - (vertical ? 0 : extra / 2) + 'px',
-      top: mix(from.y, to.y, t) - (vertical ? extra / 2 : 0) + 'px',
-      width: w + 'px',
-      height: h + 'px',
-    };
-    if (canShape) {
-      const flow = wave * Math.min(1, distance / to.h);
-      frame.borderRadius = '0px';
-      frame.clipPath =
-        t === 0 && previousMask.startsWith('path(')
-          ? previousMask
-          : liquidMask(w, h, vertical, flow);
-    }
-    return frame;
-  });
-  return bubble.animate(frames, {
-    duration: Math.min(490, 365 + distance * 0.68),
-    easing: 'cubic-bezier(.37,.02,.22,1)',
-  });
-}
-
-// Indicators follow selection state only. Focus uses the standard focus ring.
+// One solid highlight per group. CSS retargets from the current position on rapid clicks.
 function movingPill(group, selection) {
   const bubble = document.createElement('span');
   bubble.className = 'glider';
   bubble.setAttribute('aria-hidden', 'true');
   group.prepend(bubble);
-  let target, flight;
+  let target;
   function sync(instant = false) {
     const next = group.querySelector(selection);
     if (next === target && !instant) return;
     const previous = target;
     target = next;
-    if (!next) {
-      group.classList.remove('tracking');
-      return;
+    group.classList.toggle('tracking', !!next);
+    if (!next) return;
+
+    const x = next.offsetLeft;
+    const y = next.offsetTop;
+    const width = next.offsetWidth;
+    const height = next.offsetHeight;
+    // Settle immediately on initial layout, font loads and breakpoint changes.
+    let duration = 0;
+    if (previous && !instant) {
+      const dx = Math.abs(x + width / 2 - previous.offsetLeft - previous.offsetWidth / 2);
+      const dy = Math.abs(y - previous.offsetTop);
+      duration = dy > dx ? Math.min(360, 245 + dy) : Math.min(420, 275 + dx * 0.55);
     }
-    const parent = group.getBoundingClientRect();
-    const rect = bubble.getBoundingClientRect();
-    const from = {
-      x: rect.left - parent.left + group.scrollLeft,
-      y: rect.top - parent.top + group.scrollTop,
-      w: rect.width,
-      h: rect.height,
-    };
-    const to = { x: next.offsetLeft, y: next.offsetTop, w: next.offsetWidth, h: next.offsetHeight };
-    const mask = flight?.playState === 'running' ? getComputedStyle(bubble).clipPath : 'none';
-    flight?.cancel();
-    group.classList.add('tracking');
-    Object.assign(bubble.style, {
-      left: to.x + 'px',
-      top: to.y + 'px',
-      width: to.w + 'px',
-      height: to.h + 'px',
-    });
-    if (instant || reduced.matches || !to.w || !bubble.animate) return;
-    if (!previous || !from.w) {
-      flight = bubble.animate([{ transform: 'scale(.84,.94)' }, { transform: 'none' }], {
-        duration: 300,
-        easing: 'cubic-bezier(.22,.72,.2,1)',
-      });
-      return;
-    }
-    flight = flowTo(bubble, from, to, mask);
+    bubble.style.setProperty('--slide-time', duration + 'ms');
+    bubble.style.transform = `translate3d(${x}px, ${y}px, 0)`;
+    bubble.style.width = width + 'px';
+    bubble.style.height = height + 'px';
   }
   new MutationObserver(() => sync()).observe(group, {
     subtree: true,
