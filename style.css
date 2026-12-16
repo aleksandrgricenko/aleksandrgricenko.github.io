@@ -437,15 +437,15 @@ h2 {
   box-sizing: border-box;
   width: 1.82em;
   height: 1.82em;
-  border: 1px solid currentColor;
   border-radius: 50%;
-  color: var(--ink);
+  background-color: var(--button);
+  color: white;
   font-size: 0.67em;
   font-weight: 550;
   line-height: 1;
   letter-spacing: 0;
   font-variant-numeric: tabular-nums;
-  transition: color 0.3s;
+  transition: background-color 0.3s;
 }
 .steps li + li {
   padding-top: 26px;
@@ -655,6 +655,7 @@ nav,
 }
 .tracking .glider {
   opacity: 1;
+  transition: background-color 0.3s;
 }
 .filters.tracking button,
 .scenarios.tracking button,

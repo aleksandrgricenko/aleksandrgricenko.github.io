@@ -24,9 +24,86 @@ document.addEventListener('keydown', (e) => {
   }
 });
 
+// Draw a single opaque shape. Mirror one smooth quarter about both axes,
+// swapping the axes when the liquid moves between rows.
+function liquidMask(width, height, vertical, flow) {
+  const length = vertical ? height : width;
+  const half = (vertical ? width : height) / 2;
+  const radius = Math.min(length / 2, half) * (1 - (vertical ? 0.68 : 0.03) * flow);
+  const bow = vertical ? length * 0.125 * flow : 0;
+  const rise = vertical ? Math.min(half, radius + length * 0.14 * flow) : radius;
+  const edge = vertical ? Math.min(half * 0.055, 6) * flow : 0;
+  const waist = edge + (vertical ? Math.min(length * 0.055, 5) : half * 0.28) * flow;
+  const shoulder = bow + radius;
+  const shape = [
+    [0, half],
+    [0, half * 0.62 + (edge + rise) * 0.38],
+    [bow, half * 0.38 + (edge + rise) * 0.62],
+    [bow, edge + rise],
+    [bow, edge + rise * 0.448],
+    [shoulder - radius * 0.552, edge],
+    [shoulder, edge],
+    [shoulder + (length / 2 - shoulder) * 0.44, edge],
+    [length / 2 - (length / 2 - shoulder) * 0.48, waist],
+    [length / 2, waist],
+  ];
+  const path = [];
+  for (let side = 0; side < 4; side++) {
+    const points = side % 2 ? [...shape].reverse() : shape;
+    for (const [x, y] of points.slice(side ? 1 : 0)) {
+      const u = side === 1 || side === 2 ? length - x : x;
+      const v = side >= 2 ? 2 * half - y : y;
+      path.push(vertical ? [v, u] : [u, v]);
+    }
+  }
+  const coords = path.map(([x, y]) => x.toFixed(2) + ' ' + y.toFixed(2));
+  return 'path("M' + coords.shift() + ' C' + coords.join(' ') + ' Z")';
+}
+
+function flowTo(bubble, from, to, previousMask) {
+  const dx = to.x + to.w / 2 - (from.x + from.w / 2);
+  const dy = to.y + to.h / 2 - (from.y + from.h / 2);
+  const vertical = Math.abs(dy) > Math.abs(dx);
+  const distance = Math.max(Math.abs(dx), Math.abs(dy));
+  const mix = (a, b, t) => a + (b - a) * t;
+  const canShape = CSS.supports('clip-path', 'path("M0 0H1V1Z")');
+  // The leading edge gets ahead of the centre, then the tail catches up.
+  // Limit accumulated stretch if the destination changes mid-flight.
+  const span = vertical ? from.h : from.w;
+  const goal = vertical ? to.h : to.w;
+  const room = distance - Math.abs(span - goal) / 2;
+  const limit = vertical ? to.h * 0.58 - Math.max(0, from.h - to.h) * 0.6 : to.h * 1.45;
+  const stretch = Math.max(0, Math.min(room * 0.46, limit));
+  const frames = [0, 0.22, 0.5, 0.78, 1].map((t) => {
+    const wave = 4 * t * (1 - t);
+    const extra = wave * stretch;
+    const w = mix(from.w, to.w, t) + (vertical ? 0 : extra);
+    const h = mix(from.h, to.h, t) + (vertical ? extra : 0);
+    const frame = {
+      offset: t,
+      left: mix(from.x, to.x, t) - (vertical ? 0 : extra / 2) + 'px',
+      top: mix(from.y, to.y, t) - (vertical ? extra / 2 : 0) + 'px',
+      width: w + 'px',
+      height: h + 'px',
+    };
+    if (canShape) {
+      const flow = wave * Math.min(1, distance / to.h);
+      frame.borderRadius = '0px';
+      frame.clipPath =
+        t === 0 && previousMask.startsWith('path(')
+          ? previousMask
+          : liquidMask(w, h, vertical, flow);
+    }
+    return frame;
+  });
+  return bubble.animate(frames, {
+    duration: Math.min(490, 365 + distance * 0.68),
+    easing: 'cubic-bezier(.37,.02,.22,1)',
+  });
+}
+
 // Indicators follow selection state only. Focus uses the standard focus ring.
 function movingPill(group, selection) {
-  const vertical = group.classList.contains('scenarios');
   const bubble = document.createElement('span');
   bubble.className = 'glider';
   bubble.setAttribute('aria-hidden', 'true');
@@ -42,58 +119,32 @@ function movingPill(group, selection) {
       return;
     }
     const parent = group.getBoundingClientRect();
-    const from = bubble.getBoundingClientRect();
-    const w = next.offsetWidth,
-      h = next.offsetHeight;
-    const left = next.offsetLeft,
-      top = next.offsetTop;
+    const rect = bubble.getBoundingClientRect();
+    const from = {
+      x: rect.left - parent.left + group.scrollLeft,
+      y: rect.top - parent.top + group.scrollTop,
+      w: rect.width,
+      h: rect.height,
+    };
+    const to = { x: next.offsetLeft, y: next.offsetTop, w: next.offsetWidth, h: next.offsetHeight };
+    const mask = flight?.playState === 'running' ? getComputedStyle(bubble).clipPath : 'none';
     flight?.cancel();
     group.classList.add('tracking');
-    function frame(x, y, width, height) {
-      return { left: x + 'px', top: y + 'px', width: width + 'px', height: height + 'px' };
-    }
-    const end = frame(left, top, w, h);
-    Object.assign(bubble.style, end);
-    if (instant || reduced.matches || !w || !bubble.animate) return;
-    if (!previous) {
-      flight = bubble.animate([frame(left + w * 0.2, top + h * 0.14, w * 0.6, h * 0.72), end], {
-        duration: 310,
+    Object.assign(bubble.style, {
+      left: to.x + 'px',
+      top: to.y + 'px',
+      width: to.w + 'px',
+      height: to.h + 'px',
+    });
+    if (instant || reduced.matches || !to.w || !bubble.animate) return;
+    if (!previous || !from.w) {
+      flight = bubble.animate([{ transform: 'scale(.84,.94)' }, { transform: 'none' }], {
+        duration: 300,
         easing: 'cubic-bezier(.22,.72,.2,1)',
       });
       return;
     }
-    const startX = from.left - parent.left,
-      startY = from.top - parent.top;
-    if (vertical) {
-      // Keep the centre on its vertical path, even when a click interrupts the slide.
-      const delta = startY + from.height / 2 - (top + h / 2);
-      const distance = Math.min(1, Math.abs(delta) / h);
-      const frameAt = (t) => {
-        const dip = Math.sin(Math.PI * t) ** 2;
-        const scale = (start, amount) =>
-          1 + (start - 1) * (1 - t) * (1 - dip) - amount * distance * dip;
-        const x = scale(from.width / w, 0.1);
-        const y = scale(from.height / h, 0.075);
-        return { transform: `translateY(${delta * (1 - t)}px) scale(${x}, ${y})` };
-      };
-      flight = bubble.animate(Array.from({ length: 17 }, (_, i) => frameAt(i / 16)), {
-        duration: Math.min(440, 330 + Math.abs(delta) * 1.1),
-        easing: 'cubic-bezier(.33,.05,.2,1)',
-      });
-      return;
-    }
-    const midWidth = Math.min(from.width, w) * 0.72,
-      midHeight = h * 0.79;
-    const midX = (startX + from.width / 2 + left + w / 2) / 2 - midWidth / 2;
-    const midY = (startY + from.height / 2 + top + h / 2) / 2 - midHeight / 2;
-    flight = bubble.animate(
-      [
-        frame(startX, startY, from.width, from.height),
-        { ...frame(midX, midY, midWidth, midHeight), offset: 0.48 },
-        end,
-      ],
-      { duration: 440, easing: 'cubic-bezier(.32,.07,.13,1)' },
-    );
+    flight = flowTo(bubble, from, to, mask);
   }
   new MutationObserver(() => sync()).observe(group, {
     subtree: true,
