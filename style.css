@@ -141,8 +141,6 @@ footer a:hover,
   color: var(--blue);
 }
 .pill {
-  isolation: isolate;
-  position: relative;
   justify-content: center;
   gap: 10px;
   font-weight: 540;
@@ -150,34 +148,12 @@ footer a:hover,
   line-height: 1.2;
   width: fit-content;
 }
-.pill::before,
-.reach::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  border-radius: inherit;
-  clip-path: var(--outline, none);
-  transition:
-    opacity 0.26s,
-    background-color 0.3s;
-}
 .reach {
-  border: 1px solid transparent;
+  border: 1.4px solid var(--ink);
   padding: 12px 22px;
 }
-.reach::before {
-  inset: -1px;
-  background: var(--ink);
-}
-.reach::after {
-  background: var(--paper);
-  clip-path: var(--inside, none);
-}
-.reach:hover::after {
-  opacity: 0;
-}
 .reach:hover {
+  background: var(--ink);
   color: var(--paper);
 }
 .menu {
@@ -235,15 +211,13 @@ h1 span {
   text-wrap: balance;
 }
 .primary {
+  background: var(--button);
   color: white;
   font-size: 1.06rem;
   padding: 19px 30px;
   gap: 12px;
 }
-.primary::before {
-  background: var(--button);
-}
-.primary:hover::before {
+.primary:hover {
   background: #0559ca;
 }
 .visual {
@@ -328,7 +302,6 @@ h2 {
   transition: transform 0.55s cubic-bezier(0.24, 0.74, 0.32, 1);
 }
 .image span {
-  clip-path: var(--outline, none);
   display: block;
   position: absolute;
   bottom: 18px;
@@ -482,10 +455,10 @@ h2 {
 .channel svg {
   flex: none;
 }
-.tg::before {
+.tg {
   background: linear-gradient(115deg, #087fbf, #036da7);
 }
-.max::before {
+.max {
   background: linear-gradient(118deg, #0074de 0%, #471aff 52%, #9500ff 115%);
 }
 .copy {

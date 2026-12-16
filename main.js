@@ -24,44 +24,6 @@ document.addEventListener('keydown', (e) => {
   }
 });
 
-// Two tangent cubic segments per corner. The first starts flat at the straight edge.
-function smoothOutline(width, height, limit = Infinity) {
-  const r = Math.min(height / 2, width / 3.2, limit);
-  const corner = [
-    [1.6, 0],
-    [1.14, 0],
-    [0.84, 0],
-    [0.5, 0.19],
-    [0.2, 0.38],
-    [0, 0.64],
-    [0, 1],
-  ];
-  function arc(right, bottom) {
-    const pts = corner.map(([x, y]) => {
-      const px = right ? width - r * x : r * x;
-      const py = bottom ? height - r * y : r * y;
-      return px.toFixed(3) + ' ' + py.toFixed(3);
-    });
-    if (right === bottom) pts.reverse();
-    return pts[0] + ' C' + pts.slice(1).join(' ');
-  }
-  return `path("M${arc(true, false)} L${arc(true, true)} L${arc(false, true)} L${arc(false, false)} Z")`;
-}
-
-const outlines = new ResizeObserver((entries) => {
-  for (const { target, borderBoxSize } of entries) {
-    const { inlineSize: w, blockSize: h } = borderBoxSize[0];
-    if (!w || !h) continue;
-    target.style.setProperty('--outline', smoothOutline(w, h));
-    if (target.classList.contains('reach')) {
-      target.style.setProperty('--inside', smoothOutline(w - 2, h - 2));
-    }
-  }
-});
-document
-  .querySelectorAll('.pill, .image span')
-  .forEach((node) => outlines.observe(node, { box: 'border-box' }));
-
 // Indicators follow selection state only. Focus uses the standard focus ring.
 function movingPill(group, selection) {
   const bubble = document.createElement('span');
@@ -86,15 +48,8 @@ function movingPill(group, selection) {
       top = next.offsetTop;
     flight?.cancel();
     group.classList.add('tracking');
-    const radius = parseFloat(getComputedStyle(next).borderTopLeftRadius);
     function frame(x, y, width, height) {
-      return {
-        left: x + 'px',
-        top: y + 'px',
-        width: width + 'px',
-        height: height + 'px',
-        clipPath: smoothOutline(width, height, radius),
-      };
+      return { left: x + 'px', top: y + 'px', width: width + 'px', height: height + 'px' };
     }
     const end = frame(left, top, w, h);
     Object.assign(bubble.style, end);
