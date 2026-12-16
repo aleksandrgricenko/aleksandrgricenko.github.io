@@ -93,9 +93,7 @@ function movingPill(group, selection) {
   }).observe(group, { childList: true });
   sync(true);
 }
-for (const group of document.querySelectorAll('.filters, .scenarios')) {
-  movingPill(group, 'button[aria-pressed="true"]');
-}
+movingPill(document.querySelector('.filters'), 'button[aria-pressed="true"]');
 movingPill(nav, 'a[aria-current="location"]');
 
 // Build the section index from menu anchors, without a hardcoded list of IDs.
@@ -326,7 +324,8 @@ function setupDemo() {
     },
   ];
   const demo = document.querySelector('.demo');
-  const choices = document.querySelectorAll('.scenarios button');
+  const scenarios = document.querySelector('.scenarios');
+  const choices = scenarios.querySelectorAll('button');
   const chat = demo.querySelector('.dialogue');
   const status = demo.querySelector('.outcome span');
   const playback = demo.querySelector('.playback');
@@ -413,6 +412,7 @@ function setupDemo() {
   choices.forEach((choice, i) => {
     choice.onclick = () => {
       if (example === examples[i]) return;
+      scenarios.style.setProperty('--choice', i);
       choices.forEach((b) => b.setAttribute('aria-pressed', String(b === choice)));
       start(examples[i]);
     };

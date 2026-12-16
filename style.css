@@ -269,8 +269,7 @@ h2 {
   color: var(--dim);
   border-radius: 100px;
 }
-.filters:not(.tracking) [aria-pressed='true'],
-.scenarios:not(.tracking) [aria-pressed='true'] {
+.filters:not(.tracking) [aria-pressed='true'] {
   color: var(--paper);
   background: var(--ink);
 }
@@ -1106,20 +1105,43 @@ footer a:active {
   color: var(--ink);
 }
 .scenarios {
+  --spacing: 6px;
   display: grid;
-  gap: 4px;
-  width: fit-content;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--spacing);
   margin-top: 22px;
+  container-type: inline-size;
+}
+.scenarios .glider {
+  grid-area: 1 / 1 / 2 / 2;
+  inset: 0;
+  transform: translateX(calc(var(--choice, 0) * (100% + var(--spacing))));
+  transition:
+    transform 0.36s cubic-bezier(0.32, 0.04, 0.16, 1),
+    background-color 0.3s;
+}
+.scenarios .glider,
+.scenarios button {
+  border-radius: 18px;
 }
 .scenarios button {
   display: flex;
+  flex-direction: column;
   align-items: center;
-  gap: 12px;
-  padding: 12px 20px;
+  justify-content: center;
+  gap: 8px;
+  padding: 13px 4px;
   font-weight: 520;
   letter-spacing: -0.02em;
-  font-size: clamp(1rem, 1.28vw, 1.18rem);
-  border-radius: 100px;
+  font-size: clamp(0.84rem, 3.55cqi, 1rem);
+  line-height: 1.2;
+  text-wrap: balance;
+  transition: opacity 0.2s;
+}
+@container (max-width: 445px) {
+  .scenarios button span {
+    max-width: 5.5em;
+  }
 }
 .agent .primary {
   align-self: start;
@@ -1213,8 +1235,7 @@ footer a:active {
 .paused .play {
   display: block;
 }
-.demo button,
-.scenarios button {
+.demo button {
   transition:
     color 0.26s,
     background-color 0.28s,
@@ -1223,8 +1244,7 @@ footer a:active {
 .demo button:hover {
   background: var(--tint);
 }
-.demo button:active,
-.scenarios button:active {
+.demo button:active {
   transform: scale(0.96);
 }
 .dialogue {
@@ -1409,14 +1429,10 @@ footer a:active {
     max-width: 35em;
   }
   .scenarios {
-    display: flex;
-    flex-wrap: wrap;
     margin-top: 18px;
-    gap: 6px;
   }
   .scenarios button {
-    padding: 11px 14px;
-    font-size: 0.94rem;
+    padding: 10px 4px;
     gap: 7px;
   }
   .scenarios svg {
@@ -1432,26 +1448,6 @@ footer a:active {
   }
 }
 @media (max-width: 680px) {
-  .scenarios {
-    width: 100%;
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-  }
-  .scenarios .glider,
-  .scenarios button {
-    border-radius: 18px;
-  }
-  .scenarios button {
-    flex-direction: column;
-    justify-content: center;
-    padding: 10px 4px;
-    line-height: 1.2;
-    font-size: clamp(0.84rem, 3.55vw, 1rem);
-    text-wrap: balance;
-  }
-  .scenarios button span {
-    max-width: 5.5em;
-  }
   .agent {
     gap: 18px;
     padding-top: 32px;
@@ -1498,7 +1494,7 @@ footer a:active {
     width: 32px;
   }
   .scenarios {
-    gap: 3px;
+    --spacing: 3px;
   }
 }
 
