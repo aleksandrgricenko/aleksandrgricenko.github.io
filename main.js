@@ -24,15 +24,15 @@ document.addEventListener('keydown', (e) => {
   }
 });
 
-// Move the centre past the destination once. Scale independently so the
-// highlight is smallest in transit and full size as it settles.
+// Let the leading edge pull ahead, then let the trailing edge catch up.
+// Only the highlight changes shape. Labels stay on their original baseline.
 function glide(bubble, from, to) {
   const dx = to.x - from.x + (to.width - from.width) / 2;
   const dy = to.y - from.y + (to.height - from.height) / 2;
   const vertical = Math.abs(dy) > Math.abs(dx);
   const distance = Math.hypot(dx, dy);
   // A fast second click can select the item we're already passing over.
-  // Finish expanding in place instead of starting a second dip.
+  // Settle in place instead of starting a second stretch.
   if (distance < 18) {
     return [
       bubble.animate(
@@ -48,11 +48,10 @@ function glide(bubble, from, to) {
   // Vary each gesture once. No frame-to-frame noise or random target offsets.
   const tempo = 0.95 + Math.random() * 0.1;
   const weight = 0.86 + Math.random() * 0.28;
-  const strength = Math.min(1, distance / (vertical ? 50 : 80));
-  const shrink = (vertical ? 0.075 : 0.15) * strength * (0.5 + weight / 2);
+  const strength = Math.min(1, distance / (vertical ? 50 : 80)) * weight;
   const overshoot = Math.min(vertical ? 2.1 : 3.4, distance * 0.033) * weight;
   const travel =
-    tempo * (vertical ? Math.min(300, 235 + distance * 0.6) : Math.min(355, 255 + distance * 0.47));
+    tempo * (vertical ? Math.min(285, 218 + distance * 0.6) : Math.min(330, 240 + distance * 0.45));
   const settle = (vertical ? 270 : 300) * tempo;
   const duration = travel + settle;
   const fraction = overshoot / distance;
@@ -69,19 +68,26 @@ function glide(bubble, from, to) {
     [{ ...pillFrame(from), easing: 'cubic-bezier(.33,0,.28,1)' }, peak, end],
     { duration },
   );
-  // Let the shape finish opening during the return.
-  const resizeTime = travel + settle * 0.38;
+  // Keep the cross-axis motion small on wide, vertically stacked buttons.
+  const stretch = vertical ? [0.966, 1.12] : [1.12, 0.935];
+  const compress = vertical ? [1.016, 0.925] : [0.93, 1.06];
+  const scale = (axes) => axes.map((value) => 1 + (value - 1) * strength).join(' ');
   const resize = bubble.animate(
     [
-      { scale: from.scale, easing: 'ease-in-out' },
+      { scale: from.scale, easing: 'cubic-bezier(.34,0,.37,1)' },
       {
-        scale: 1 - shrink,
-        offset: (travel * 0.38) / resizeTime,
-        easing: 'cubic-bezier(.32,0,.26,1)',
+        scale: scale(stretch),
+        offset: (travel * 0.42) / duration,
+        easing: 'cubic-bezier(.36,0,.42,1)',
+      },
+      {
+        scale: scale(compress),
+        offset: (travel + 0.08 * settle) / duration,
+        easing: 'cubic-bezier(.28,0,.38,1)',
       },
       { scale: 1 },
     ],
-    { duration: resizeTime },
+    { duration },
   );
   return [move, resize];
 }
@@ -100,9 +106,10 @@ function movingPill(group, selection) {
   function sync(instant = false) {
     const next = group.querySelector(selection);
     if (next === target && !instant) return;
+    const animate = next && !instant && !reduced.matches && bubble.animate;
     // Sample the current position before interrupting an earlier click.
     let from;
-    if (target && next && !instant && !reduced.matches && bubble.animate) {
+    if (target && animate) {
       const style = getComputedStyle(bubble);
       const [x, y = 0] = style.translate.split(' ').map(parseFloat);
       from = {
@@ -110,7 +117,7 @@ function movingPill(group, selection) {
         y,
         width: parseFloat(style.width),
         height: parseFloat(style.height),
-        scale: parseFloat(style.scale),
+        scale: style.scale,
       };
     }
     for (const animation of animations) animation.cancel();
@@ -125,7 +132,22 @@ function movingPill(group, selection) {
       height: next.offsetHeight,
     };
     Object.assign(bubble.style, pillFrame(to));
-    if (from) animations = glide(bubble, from, to);
+    if (!animate) return;
+    if (from) {
+      animations = glide(bubble, from, to);
+    } else {
+      // From the hero there is no previous tab. Open at the selected label.
+      animations = [
+        bubble.animate(
+          [
+            { scale: 0, easing: 'cubic-bezier(.25,.04,.24,1)' },
+            { scale: '1.055 1.035', offset: 0.54, easing: 'cubic-bezier(.17,0,.42,1)' },
+            { scale: 1 },
+          ],
+          { duration: 490 },
+        ),
+      ];
+    }
   }
   reduced.addEventListener('change', () => sync(true));
   new MutationObserver(() => sync()).observe(group, {
