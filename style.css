@@ -141,6 +141,8 @@ footer a:hover,
   color: var(--blue);
 }
 .pill {
+  isolation: isolate;
+  position: relative;
   justify-content: center;
   gap: 10px;
   font-weight: 540;
@@ -148,12 +150,34 @@ footer a:hover,
   line-height: 1.2;
   width: fit-content;
 }
+.pill::before,
+.reach::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  clip-path: var(--outline, none);
+  transition:
+    opacity 0.26s,
+    background-color 0.3s;
+}
 .reach {
-  border: 1.4px solid var(--ink);
+  border: 1px solid transparent;
   padding: 12px 22px;
 }
-.reach:hover {
+.reach::before {
+  inset: -1px;
   background: var(--ink);
+}
+.reach::after {
+  background: var(--paper);
+  clip-path: var(--inside, none);
+}
+.reach:hover::after {
+  opacity: 0;
+}
+.reach:hover {
   color: var(--paper);
 }
 .menu {
@@ -211,13 +235,15 @@ h1 span {
   text-wrap: balance;
 }
 .primary {
-  background: var(--button);
   color: white;
   font-size: 1.06rem;
   padding: 19px 30px;
   gap: 12px;
 }
-.primary:hover {
+.primary::before {
+  background: var(--button);
+}
+.primary:hover::before {
   background: #0559ca;
 }
 .visual {
@@ -258,6 +284,7 @@ h2 {
   font-weight: 560;
 }
 .filters {
+  border-radius: 99px;
   gap: 5px;
   max-width: 100%;
   flex-wrap: wrap;
@@ -268,7 +295,8 @@ h2 {
   color: var(--dim);
   border-radius: 100px;
 }
-.filters:not(.tracking) [aria-pressed='true'] {
+.filters:not(.tracking) [aria-pressed='true'],
+.scenarios:not(.tracking) [aria-pressed='true'] {
   color: var(--paper);
   background: var(--ink);
 }
@@ -300,6 +328,7 @@ h2 {
   transition: transform 0.55s cubic-bezier(0.24, 0.74, 0.32, 1);
 }
 .image span {
+  clip-path: var(--outline, none);
   display: block;
   position: absolute;
   bottom: 18px;
@@ -453,10 +482,10 @@ h2 {
 .channel svg {
   flex: none;
 }
-.tg {
+.tg::before {
   background: linear-gradient(115deg, #087fbf, #036da7);
 }
-.max {
+.max::before {
   background: linear-gradient(118deg, #0074de 0%, #471aff 52%, #9500ff 115%);
 }
 .copy {
@@ -491,9 +520,41 @@ h2 {
   opacity: 1;
 }
 footer {
+  gap: 12px;
   padding: 30px 0 38px;
   font-size: 0.95rem;
   color: var(--dim);
+}
+.owner {
+  margin-right: auto;
+}
+.email {
+  margin-right: clamp(18px, 4vw, 70px);
+  overflow-wrap: anywhere;
+}
+@media (max-width: 900px) {
+  footer.wrap {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 4px 12px;
+  }
+  .copyright {
+    grid-area: 1 / 1;
+  }
+  footer a[href='#top'] {
+    grid-area: 1 / 2;
+    justify-self: end;
+  }
+  .owner,
+  .email {
+    grid-column: 1 / -1;
+    margin: 0;
+  }
+  .email {
+    width: fit-content;
+    max-width: 100%;
+    padding: 3px 0 8px;
+  }
 }
 /* Theme controls */
 .tools {
@@ -555,13 +616,14 @@ footer a {
   padding-block: 8px;
 }
 nav,
-.filters {
+.filters,
+.scenarios {
   isolation: isolate;
 }
-.filters {
+.filters,
+.scenarios {
   position: relative;
   background: var(--paper);
-  border-radius: 99px;
   transition: background-color 0.34s;
 }
 .glider {
@@ -579,12 +641,14 @@ nav,
   opacity: 1;
 }
 .filters.tracking button,
+.scenarios.tracking button,
 nav a {
   background: transparent;
   color: #fff;
   mix-blend-mode: difference;
 }
-.filters.tracking button[aria-pressed='false'] {
+.filters.tracking button[aria-pressed='false'],
+.scenarios.tracking button[aria-pressed='false'] {
   opacity: 0.83;
 }
 /* Interaction and movement */
@@ -1050,52 +1114,39 @@ footer a:active {
   transition: color 0.3s;
 }
 .agent-intro p {
-  margin: 20px 0 24px;
+  margin: 18px 0 0;
   max-width: 25em;
+}
+.agent-intro .evidence {
+  font-size: clamp(0.92rem, 1.1vw, 1.03rem);
+  line-height: 1.5;
+  margin-top: 12px;
+  max-width: 29em;
+}
+.evidence a {
+  color: var(--blue);
+  text-decoration: underline 1px;
+  text-underline-offset: 0.18em;
+  transition: color 0.3s;
+}
+.evidence a:hover {
+  color: var(--ink);
 }
 .scenarios {
   display: grid;
   gap: 4px;
   width: fit-content;
-  min-width: min(286px, 100%);
-  margin-left: -14px;
+  margin-top: 22px;
 }
 .scenarios button {
   display: flex;
   align-items: center;
   gap: 12px;
-  padding: 12px 16px 12px 14px;
+  padding: 12px 20px;
   font-weight: 520;
   letter-spacing: -0.02em;
   font-size: clamp(1rem, 1.28vw, 1.18rem);
-  border-radius: 14px;
-}
-.scenarios button::after {
-  content: '';
-  width: 8px;
-  height: 8px;
-  border: solid currentColor;
-  border-width: 1.8px 1.8px 0 0;
-  transform: translateX(-4px) rotate(45deg);
-  margin-left: auto;
-  opacity: 0;
-  transition:
-    opacity 0.25s,
-    transform 0.36s var(--ease);
-}
-.scenarios button[aria-pressed='true'] {
-  background: var(--tint);
-  color: var(--blue);
-}
-:root[data-theme='light'] .scenarios button[aria-pressed='true'] {
-  color: #065ecc;
-}
-.scenarios button[aria-pressed='true']::after {
-  transform: translateX(0) rotate(45deg);
-  opacity: 1;
-}
-.scenarios button svg {
-  margin-right: 1px;
+  border-radius: 100px;
 }
 .agent .primary {
   align-self: start;
@@ -1153,8 +1204,7 @@ footer a:active {
 .demo-head div {
   margin-right: auto;
 }
-.demo button,
-.data-dialog button {
+.demo button {
   width: 40px;
   height: 40px;
   display: grid;
@@ -1167,8 +1217,7 @@ footer a:active {
 }
 .demo button svg,
 .scenarios svg,
-.outcome svg,
-.data-dialog svg {
+.outcome svg {
   width: 22px;
   height: 22px;
   fill: none;
@@ -1192,22 +1241,17 @@ footer a:active {
   display: block;
 }
 .demo button,
-.scenarios button,
-.data-link,
-.data-dialog button {
+.scenarios button {
   transition:
     color 0.26s,
     background-color 0.28s,
     transform 0.3s var(--ease);
 }
-.demo button:hover,
-.data-dialog button:hover {
+.demo button:hover {
   background: var(--tint);
 }
 .demo button:active,
-.scenarios button:active,
-.data-link:active,
-.data-dialog button:active {
+.scenarios button:active {
   transform: scale(0.96);
 }
 .dialogue {
@@ -1357,56 +1401,6 @@ footer a:active {
   clip-path: inset(50%);
   white-space: nowrap;
 }
-.data-link {
-  padding: 10px 0;
-}
-.data-link:hover,
-.data-dialog a {
-  color: var(--blue);
-}
-.data-dialog a {
-  text-decoration: underline;
-  text-underline-offset: 3px;
-  overflow-wrap: anywhere;
-  font-size: clamp(0.875rem, 4.2vw, 1rem);
-}
-html:has(.data-dialog[open]) {
-  overflow: hidden;
-}
-.data-dialog {
-  width: min(460px, 92vw);
-  max-height: 86dvh;
-  background: var(--paper);
-  color: var(--ink);
-  border: 1px solid var(--line);
-  border-radius: 22px;
-  padding: clamp(20px, 3.5vw, 36px);
-  overscroll-behavior: contain;
-}
-.data-dialog[open] {
-  animation: message-in 0.3s var(--ease);
-}
-.data-dialog::backdrop {
-  background: #05091288;
-}
-.data-dialog form {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-}
-.data-dialog h2 {
-  font-size: clamp(1.45rem, 4vw, 2rem);
-}
-.data-dialog address {
-  display: grid;
-  gap: 6px;
-  margin-top: 18px;
-  line-height: 1.45;
-  font-style: normal;
-  font-size: clamp(0.94rem, 4.4vw, 1.1rem);
-  text-wrap: balance;
-}
 @media (min-width: 781px) and (max-width: 860px) {
   nav a {
     padding-inline: 10px;
@@ -1436,24 +1430,21 @@ html:has(.data-dialog[open]) {
     grid-template-columns: minmax(0, 1fr);
     gap: 24px;
   }
-  .agent-intro p {
-    margin: 14px 0 18px;
+  .agent-intro p,
+  .agent-intro .evidence {
+    margin-top: 12px;
     max-width: 35em;
   }
   .scenarios {
     display: flex;
     flex-wrap: wrap;
-    margin: 0;
+    margin-top: 18px;
     gap: 6px;
   }
   .scenarios button {
-    padding: 11px 12px;
-    border-radius: 12px;
+    padding: 11px 14px;
     font-size: 0.94rem;
     gap: 7px;
-  }
-  .scenarios button::after {
-    display: none;
   }
   .scenarios svg {
     width: 20px;
@@ -1473,6 +1464,10 @@ html:has(.data-dialog[open]) {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
   }
+  .scenarios .glider,
+  .scenarios button {
+    border-radius: 18px;
+  }
   .scenarios button {
     flex-direction: column;
     justify-content: center;
@@ -1483,9 +1478,6 @@ html:has(.data-dialog[open]) {
   }
   .scenarios button span {
     max-width: 5.5em;
-  }
-  .agent-intro p {
-    margin-block: 12px 16px;
   }
   .agent {
     gap: 18px;
@@ -1516,14 +1508,6 @@ html:has(.data-dialog[open]) {
   .demo button {
     width: 36px;
     height: 36px;
-  }
-  footer {
-    flex-wrap: wrap;
-  }
-  .data-link {
-    order: 1;
-    text-align: left;
-    flex-basis: 100%;
   }
 }
 @media (max-width: 360px) {

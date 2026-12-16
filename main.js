@@ -24,7 +24,45 @@ document.addEventListener('keydown', (e) => {
   }
 });
 
-// Both indicators follow selection state only. Focus uses the standard focus ring.
+// Two tangent cubic segments per corner. The first starts flat at the straight edge.
+function smoothOutline(width, height, limit = Infinity) {
+  const r = Math.min(height / 2, width / 3.2, limit);
+  const corner = [
+    [1.6, 0],
+    [1.14, 0],
+    [0.84, 0],
+    [0.5, 0.19],
+    [0.2, 0.38],
+    [0, 0.64],
+    [0, 1],
+  ];
+  function arc(right, bottom) {
+    const pts = corner.map(([x, y]) => {
+      const px = right ? width - r * x : r * x;
+      const py = bottom ? height - r * y : r * y;
+      return px.toFixed(3) + ' ' + py.toFixed(3);
+    });
+    if (right === bottom) pts.reverse();
+    return pts[0] + ' C' + pts.slice(1).join(' ');
+  }
+  return `path("M${arc(true, false)} L${arc(true, true)} L${arc(false, true)} L${arc(false, false)} Z")`;
+}
+
+const outlines = new ResizeObserver((entries) => {
+  for (const { target, borderBoxSize } of entries) {
+    const { inlineSize: w, blockSize: h } = borderBoxSize[0];
+    if (!w || !h) continue;
+    target.style.setProperty('--outline', smoothOutline(w, h));
+    if (target.classList.contains('reach')) {
+      target.style.setProperty('--inside', smoothOutline(w - 2, h - 2));
+    }
+  }
+});
+document
+  .querySelectorAll('.pill, .image span')
+  .forEach((node) => outlines.observe(node, { box: 'border-box' }));
+
+// Indicators follow selection state only. Focus uses the standard focus ring.
 function movingPill(group, selection) {
   const bubble = document.createElement('span');
   bubble.className = 'glider';
@@ -48,8 +86,15 @@ function movingPill(group, selection) {
       top = next.offsetTop;
     flight?.cancel();
     group.classList.add('tracking');
+    const radius = parseFloat(getComputedStyle(next).borderTopLeftRadius);
     function frame(x, y, width, height) {
-      return { left: x + 'px', top: y + 'px', width: width + 'px', height: height + 'px' };
+      return {
+        left: x + 'px',
+        top: y + 'px',
+        width: width + 'px',
+        height: height + 'px',
+        clipPath: smoothOutline(width, height, radius),
+      };
     }
     const end = frame(left, top, w, h);
     Object.assign(bubble.style, end);
@@ -93,7 +138,9 @@ function movingPill(group, selection) {
   }).observe(group, { childList: true });
   sync(true);
 }
-movingPill(document.querySelector('.filters'), 'button[aria-pressed="true"]');
+for (const group of document.querySelectorAll('.filters, .scenarios')) {
+  movingPill(group, 'button[aria-pressed="true"]');
+}
 movingPill(nav, 'a[aria-current="location"]');
 
 // Build the section index from menu anchors, without a hardcoded list of IDs.
@@ -318,7 +365,7 @@ function setupDemo() {
         'Хочу шкаф в прихожую. Сколько стоит?',
         'Уточните ширину ниши. Какие двери хотите, распашные или раздвижные?',
         'Два метра. Раздвижные с зеркалом.',
-        'Передал детали мастеру. Он пришлёт расчёт в этот чат.',
+        'Заявку передал мастеру. Сегодня до 18:00 он пришлёт расчёт в этот чат.',
       ],
       result: 'Заявка создана в CRM',
     },
@@ -410,6 +457,7 @@ function setupDemo() {
   }
   choices.forEach((choice, i) => {
     choice.onclick = () => {
+      if (example === examples[i]) return;
       choices.forEach((b) => b.setAttribute('aria-pressed', String(b === choice)));
       start(examples[i]);
     };
@@ -436,17 +484,3 @@ function setupDemo() {
   }
 }
 setupDemo();
-
-const dataDialog = document.querySelector('.data-dialog');
-document.querySelector('.data-link').onclick = () => dataDialog.showModal();
-dataDialog.addEventListener('click', (event) => {
-  if (event.target !== dataDialog) return;
-  const rect = dataDialog.getBoundingClientRect();
-  if (
-    event.clientX < rect.left ||
-    event.clientX > rect.right ||
-    event.clientY < rect.top ||
-    event.clientY > rect.bottom
-  )
-    dataDialog.close();
-});

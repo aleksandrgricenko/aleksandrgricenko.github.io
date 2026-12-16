@@ -58,8 +58,8 @@
         apply();
       })();
     </script>
-    <link rel="stylesheet" href="style.css?v=3" />
-    <script defer src="main.js?v=2"></script>
+    <link rel="stylesheet" href="style.css?v=4" />
+    <script defer src="main.js?v=3"></script>
   </head>
   <body id="top">
     <svg
@@ -445,8 +445,18 @@
         <div class="agent-intro">
           <h2 id="agent-title"><span>AI-агент</span> в деле</h2>
           <p>
-            Выберите пример и посмотрите, как агент помогает клиенту записаться, оформить заказ или
-            получить расчёт.
+            Агент сразу отвечает клиенту, уточняет детали заявки и сообщает, кто и когда с ним
+            свяжется.
+          </p>
+          <p class="evidence">
+            <a
+              href="https://hbr.org/2011/03/the-short-life-of-online-sales-leads"
+              target="_blank"
+              rel="noopener noreferrer"
+              >Анализ 1,25&nbsp;млн заявок</a
+            >
+            показал, что при отклике в первый час компаниям чаще удавалось обсудить задачу
+            с клиентом, чем при отклике через сутки.
           </p>
           <div class="scenarios" role="group" aria-label="Примеры работы агента">
             <button aria-pressed="true">
@@ -466,8 +476,10 @@
             </button>
             <button aria-pressed="false">
               <svg viewBox="0 0 24 24" aria-hidden="true">
-                <rect x="4" y="4.5" width="16" height="17" rx="3" />
-                <rect x="8" y="2.5" width="8" height="4" rx="1.5" fill="var(--paper)" />
+                <path
+                  d="M8 4.5H7a3 3 0 0 0-3 3v11a3 3 0 0 0 3 3h10a3 3 0 0 0 3-3v-11a3 3 0 0 0-3-3h-1"
+                />
+                <rect x="8" y="2.5" width="8" height="4" rx="1.5" />
                 <path d="M8.5 11.5h7m-7 5h4" />
               </svg>
               <span>Заявка в&nbsp;CRM</span>
@@ -630,8 +642,11 @@
       </section>
     </main>
     <footer class="wrap">
-      <span>© Александр, 2026</span>
-      <button class="data-link" aria-haspopup="dialog">Владелец сайта</button>
+      <span class="copyright">© 2026</span>
+      <span class="owner">Гриценко Александр Денисович</span>
+      <a class="email" href="mailto:aleksandrgricenko1337@yandex.ru"
+        >aleksandrgricenko1337@yandex.ru</a
+      >
       <a href="#top"
         >Наверх<svg
           width="18"
@@ -647,17 +662,5 @@
           <path d="M10 17V3m-6 6 6-6 6 6" /></svg
       ></a>
     </footer>
-    <dialog class="data-dialog" aria-labelledby="data-title">
-      <form method="dialog">
-        <h2 id="data-title">Владелец сайта</h2>
-        <button aria-label="Закрыть" autofocus>
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6" /></svg>
-        </button>
-      </form>
-      <address>
-        <p>Александр Гриценко</p>
-        <a href="mailto:aleksandrgricenko1337@yandex.ru">aleksandrgricenko1337@yandex.ru</a>
-      </address>
-    </dialog>
   </body>
 </html>
