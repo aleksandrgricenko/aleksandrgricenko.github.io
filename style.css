@@ -412,16 +412,48 @@ h2 {
   padding-bottom: 26px;
 }
 .steps {
+  --number-width: clamp(44px, 4.2vw, 66px);
+  counter-reset: step;
   list-style: none;
   margin: 0;
   padding: 6px 0 0;
+}
+.steps li {
+  counter-increment: step;
+}
+.steps h3 {
+  justify-content: flex-start;
+  align-items: baseline;
+  gap: 0;
+  text-wrap: balance;
+}
+.steps h3::before {
+  content: counter(step, decimal-leading-zero);
+  flex: 0 0 var(--number-width);
+  color: var(--blue);
+  font-size: 0.84em;
+  font-weight: 550;
+  font-variant-numeric: tabular-nums;
+  transition: color 0.3s;
 }
 .steps li + li {
   padding-top: 26px;
   margin-top: 26px;
 }
 .steps p {
+  margin-left: var(--number-width);
   padding-top: 10px;
+}
+@media (max-width: 550px) {
+  .steps {
+    --number-width: 36px;
+  }
+  .steps h3 {
+    font-size: clamp(1.25rem, 5.65vw, 1.35rem);
+  }
+  .steps p {
+    margin-left: 0;
+  }
 }
 .contact {
   grid-template-columns: 1fr auto;
