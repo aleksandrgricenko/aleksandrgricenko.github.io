@@ -562,6 +562,7 @@ function setupShowcase() {
   const switcher = find('.demo-switch');
   const modes = buttons('.demo-switch button');
   const stage = find('.demo-stage');
+  const spring = getComputedStyle(root).getPropertyValue('--spring').trim();
   const currency = new Intl.NumberFormat('ru-RU');
   const money = (amount) => currency.format(amount * 1000) + ' ₽';
   const mark = (items, selected) => {
@@ -574,7 +575,7 @@ function setupShowcase() {
           { opacity: 0, transform: 'translateY(6px)' },
           { opacity: 1, transform: 'none' },
         ],
-        { duration: 320, easing: 'cubic-bezier(.24,.75,.28,1)' },
+        { duration: 420, easing: spring },
       );
     }
   };
@@ -582,13 +583,13 @@ function setupShowcase() {
   const heights = new WeakMap();
   function fit(el, before) {
     heights.get(el)?.cancel();
-    const after = el.offsetHeight;
-    if (reduced.matches || !el.animate || before === after) return;
+    const after = el.getBoundingClientRect().height;
+    if (reduced.matches || !el.animate || !before || Math.abs(before - after) < 0.5) return;
     heights.set(
       el,
       el.animate([{ height: before + 'px' }, { height: after + 'px' }], {
-        duration: 360,
-        easing: 'cubic-bezier(.32,0,.24,1)',
+        duration: 520,
+        easing: spring,
       }),
     );
   }
@@ -666,32 +667,47 @@ function setupShowcase() {
     find('.order-total').textContent =
       'Заказы: ' + orders.length + ' · ' + money(orders.reduce((n, d) => n + d.amount, 0));
   }
-  function moveDeal(deal, step, drop) {
-    const height = board.offsetHeight;
-    const positions = deals.map((item) =>
-      item === deal && drop ? drop : item.card.getBoundingClientRect(),
-    );
+  // Capture the rendered rectangles, including a lift or an unfinished landing.
+  // Cards stay in creation order in deals, independent of their column.
+  function arrangeBoard(change) {
+    const height = board.getBoundingClientRect().height;
+    const positions = deals.map((item) => item.card.getBoundingClientRect());
     for (const item of deals) item.motion?.cancel();
-    const focused = deal.card === document.activeElement;
-    if (deal.step !== step) lanes[step].append(deal.card);
-    deal.step = step;
-    selectDeal(deal);
+    change();
     fit(board, height);
-    if (focused) deal.card.focus({ preventScroll: true });
-    if (reduced.matches || !board.animate) return;
+    if (!height || reduced.matches || !board.animate) return;
     const ends = deals.map((item) => item.card.getBoundingClientRect());
     deals.forEach((item, i) => {
-      const dx = positions[i].x - ends[i].x,
-        dy = positions[i].y - ends[i].y;
-      if (dx || dy)
-        item.motion = item.card.animate(
-          [{ transform: `translate(${dx}px,${dy}px)` }, { transform: 'none' }],
-          {
-            duration: 420,
-            easing: 'cubic-bezier(.25,1.12,.35,1)',
-          },
-        );
+      const from = positions[i], to = ends[i];
+      if (!from || !to.width || !to.height) return;
+      const dx = from.x - to.x + (from.width - to.width) / 2;
+      const dy = from.y - to.y + (from.height - to.height) / 2;
+      const distance = Math.hypot(dx, dy);
+      const lift = from.width / to.width;
+      if (distance < 0.5 && Math.abs(lift - 1) < 0.001) return;
+      const stretch = Math.min(distance / 120, 1) * 0.028;
+      const axis = (a, b) => Math.abs(dx) > Math.abs(dy) ? a + ' ' + b : b + ' ' + a;
+      item.motion = item.card.animate(
+        [
+          { translate: dx + 'px ' + dy + 'px', scale: lift + ' ' + from.height / to.height, easing: spring },
+          { scale: axis(1 + stretch, 1 - stretch / 2), offset: 0.29, easing: 'ease-in-out' },
+          { scale: axis(0.984, 1.009), offset: 0.59, easing: 'ease-out' },
+          { translate: '0px 0px', scale: 1 },
+        ],
+        { duration: 520 },
+      );
     });
+  }
+  function moveDeal(deal, step) {
+    const focused = deal.card === document.activeElement;
+    arrangeBoard(() => {
+      deal.card.classList.remove('dragging');
+      deal.card.style.translate = '';
+      if (deal.step !== step) lanes[step].append(deal.card);
+      deal.step = step;
+      selectDeal(deal);
+    });
+    if (focused) deal.card.focus({ preventScroll: true });
   }
   next.onclick = () => moveDeal(selected, (selected.step + 1) % 3);
   function closeManager() {
@@ -761,31 +777,36 @@ function setupShowcase() {
     if (!deal || !e.isPrimary || e.button !== 0) return;
     const card = deal.card;
     card.setPointerCapture(e.pointerId);
-    drag = { deal, x: e.clientX, y: e.clientY, id: e.pointerId };
+    drag = { deal, x: e.clientX, y: e.clientY, id: e.pointerId, start: card.getBoundingClientRect() };
   };
   board.onpointermove = (e) => {
     if (!drag || drag.id !== e.pointerId) return;
-    const dx = e.clientX - drag.x,
-      dy = e.clientY - drag.y;
-    if (!drag.moving && Math.hypot(dx, dy) < 6) return;
-    drag.moving = true;
     const { card } = drag.deal;
-    card.classList.add('dragging');
-    card.style.translate = dx + 'px ' + dy + 'px';
-    drag.lane = document.elementFromPoint(e.clientX, e.clientY)?.closest('.lane');
-    for (const lane of lanes) lane.classList.toggle('over', drag.lane === lane);
+    if (!drag.moving) {
+      if (Math.hypot(e.clientX - drag.x, e.clientY - drag.y) < 6) return;
+      drag.moving = true;
+      drag.deal.motion?.cancel();
+      const base = card.getBoundingClientRect();
+      drag.x += base.x - drag.start.x + (base.width - drag.start.width) / 2;
+      drag.y += base.y - drag.start.y + (base.height - drag.start.height) / 2;
+      card.classList.add('dragging');
+    }
+    const lane = document.elementFromPoint(e.clientX, e.clientY)?.closest('.lane');
+    if (drag.lane !== lane) {
+      drag.lane?.classList.remove('over');
+      drag.lane = lane;
+      lane?.classList.add('over');
+    }
+    card.style.translate = (e.clientX - drag.x) + 'px ' + (e.clientY - drag.y) + 'px';
   };
   function endDrag(e) {
     if (!drag || e.pointerId !== drag.id) return;
     const { deal, moving, lane } = drag;
     drag = null;
     if (!moving) return;
-    const drop = deal.card.getBoundingClientRect();
-    deal.card.classList.remove('dragging');
-    deal.card.style.translate = '';
-    for (const item of lanes) item.classList.remove('over');
+    lane?.classList.remove('over');
     const step = e.type === 'pointerup' && lanes.includes(lane) ? lanes.indexOf(lane) : deal.step;
-    moveDeal(deal, step, drop);
+    moveDeal(deal, step);
   }
   board.onpointerup = board.onpointercancel = board.onlostpointercapture = endDrag;
 
@@ -848,7 +869,7 @@ function setupShowcase() {
     addDeal('Вера', 'Кухня', 210, 2, 3);
     selectDeal(first);
   }
-  find('.reset-crm').onclick = resetCRM;
+  find('.reset-crm').onclick = () => arrangeBoard(resetCRM);
 
   const periods = buttons('.months button');
   const chart = find('.chart');

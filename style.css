@@ -23,8 +23,22 @@
   --step-size: clamp(1.35rem, 2.05vw, 2rem);
   --ease: cubic-bezier(0.22, 0.72, 0.2, 1);
   --unfold: cubic-bezier(0.32, 0, 0.24, 1);
+  --spring: cubic-bezier(0.28, 0.03, 0.21, 1.12);
   --settle: cubic-bezier(0.26, 1.43, 0.42, 1);
   color-scheme: light;
+}
+/* Fast pickup, a shallow overshoot and a longer, quiet return. */
+@supports (transition-timing-function: linear(0, 1)) {
+  :root {
+    --spring: linear(
+      0, 0.03 5%, 0.11 10%, 0.25 16%, 0.47 23%, 0.68 30%, 0.835 37%,
+      0.934 44%, 0.99 51%, 1.012 58%, 1.018 64%, 1.015 70%, 1.006 81%, 1.001 94%, 1
+    );
+    --settle: linear(
+      0, 0.045 4%, 0.17 9%, 0.52 18%, 0.8 26%, 0.956 34%, 1.036 42%,
+      1.06 49%, 1.049 58%, 1.02 71%, 1.004 85%, 1
+    );
+  }
 }
 :root[data-theme='dark'] {
   --paper: #101216;
@@ -304,7 +318,7 @@ h2 {
 .image img {
   width: 100%;
   height: auto;
-  transition: transform 0.65s var(--ease);
+  transition: transform 0.58s var(--spring);
 }
 .image span {
   display: block;
@@ -316,7 +330,7 @@ h2 {
   background: var(--paper);
   padding: 12px 19px;
   opacity: 0;
-  transform: scale(0.9);
+  transform: scale(0.925, 0.84);
   transition:
     opacity 0.34s ease,
     transform 0.54s var(--settle),
@@ -394,7 +408,7 @@ h2 {
     linear-gradient(currentColor 0 0) center/100% 2px no-repeat,
     linear-gradient(currentColor 0 0) center/2px 100% no-repeat;
   transition:
-    transform 0.34s var(--settle),
+    transform 0.39s var(--settle),
     background-size 0.24s var(--unfold);
 }
 .service-title[aria-expanded='true']::after {
@@ -530,13 +544,13 @@ h2 {
   width: 100%;
   text-align: center;
   opacity: 0;
-  transform: translateY(6px);
+  transform: translateY(6px) scale(0.97, 0.93);
   color: var(--blue);
 }
 .copy.done span,
 .copy.done svg {
   opacity: 0;
-  transform: translateY(-5px);
+  transform: translateY(-5px) scale(0.97, 0.93);
 }
 .copy.done output {
   transform: none;
@@ -615,6 +629,7 @@ footer {
 }
 .appearance:hover {
   background: var(--tint);
+  transform: scale(1.04);
 }
 /* Header */
 header.wrap {
@@ -701,6 +716,8 @@ h1 span {
 .copy,
 footer a,
 .segments button,
+.scenarios button,
+.lab-foot button:not(.pill),
 nav a,
 .menu {
   transition:
@@ -729,19 +746,22 @@ nav a,
   filter: saturate(1.08) brightness(0.95);
 }
 .project:active .image {
-  transform: scale(0.985);
+  transform: scale(0.987, 0.977);
   transition-duration: 0.13s;
 }
 .pill:active,
 .copy:active,
 .brand:active,
 .segments button:active,
+.scenarios button:active,
+.lab-foot button:not(.pill):active,
+.manager button:active,
 .appearance:active,
 .menu:active,
 nav a:active,
 footer a:active {
-  transform: scale(0.965);
-  transition-duration: 0.13s;
+  transform: scale(0.976, 0.95);
+  transition-duration: 0.105s;
   transition-timing-function: var(--ease);
 }
 .gallery {
@@ -762,7 +782,7 @@ footer a:active {
     transform 0.5s var(--settle);
 }
 #works:has(.gallery.changing) .count {
-  transform: scale(0.86);
+  transform: scale(0.91, 0.84);
   transition-duration: 0.15s;
   transition-timing-function: var(--ease);
 }
@@ -770,6 +790,7 @@ footer a:active {
   transition: color 0.25s;
 }
 .service-title span {
+  transform-origin: left;
   transition: transform 0.48s var(--settle);
 }
 .service-title[aria-expanded='true'] {
@@ -782,7 +803,7 @@ footer a:active {
   }
 }
 .service-title[aria-expanded='false']:active span {
-  transform: translateX(2px);
+  transform: translateX(2px) scale(0.99, 0.965);
   transition: transform 0.12s var(--ease);
 }
 .answer {
@@ -806,7 +827,8 @@ footer a:active {
   transition-delay: 0s, 0.04s;
 }
 .answer p {
-  transform: translate(5px, -7px);
+  transform-origin: top left;
+  transform: translate(4px, -6px) scale(0.993, 0.967);
   transition:
     transform 0.15s var(--ease),
     color 0.3s;
@@ -930,10 +952,11 @@ footer a:active {
     visibility: hidden;
     opacity: 0;
     pointer-events: none;
-    transform: translateY(-8px);
+    transform-origin: top;
+    transform: translateY(-8px) scale(0.99, 0.94);
     transition:
       opacity 0.22s,
-      transform 0.36s var(--unfold),
+      transform 0.42s var(--spring),
       visibility 0.28s,
       background-color 0.32s;
     position: absolute;
@@ -1272,9 +1295,6 @@ footer a:active {
 .paused .play {
   display: block;
 }
-.scenarios button {
-  transition: opacity 0.2s;
-}
 .demo button {
   transition:
     color 0.26s,
@@ -1283,10 +1303,11 @@ footer a:active {
 }
 .demo button:hover {
   background: var(--tint);
+  transform: scale(1.045);
 }
 .demo button:active {
-  transform: scale(0.96);
-  transition: transform 0.12s var(--ease);
+  transform: scale(0.96, 0.94);
+  transition: transform 0.105s var(--ease);
 }
 .dialogue {
   flex: 1;
@@ -1674,7 +1695,9 @@ footer a:active {
   display: flex;
   flex-direction: column;
   gap: 8px;
-  transition: background 0.25s;
+  transition:
+    background 0.24s,
+    box-shadow 0.24s;
 }
 .lane strong {
   font-size: 0.87em;
@@ -1699,24 +1722,33 @@ footer a:active {
   -webkit-user-select: none;
   box-shadow: 0 1px 4px #0001;
   transition:
+    transform 0.42s var(--settle),
     background 0.24s,
     box-shadow 0.24s,
     color 0.24s;
 }
 .deal[aria-pressed='true'] {
+  z-index: 1;
   background: var(--tint);
   box-shadow: inset 0 0 0 1.5px var(--blue);
 }
 .deal:hover {
   box-shadow: inset 0 0 0 1.5px var(--blue);
 }
+.deal:active:not(.dragging) {
+  transform: scale(0.985, 0.965);
+  transition: transform 0.1s var(--ease);
+}
 .deal.dragging {
   position: relative;
   z-index: 3;
   cursor: grabbing;
   pointer-events: none;
-  box-shadow: 0 8px 22px #0003;
-  transition: none;
+  scale: 1.055;
+  box-shadow: 0 10px 24px -4px #0004, inset 0 0 0 1.5px var(--blue);
+  transition:
+    scale 0.38s var(--settle),
+    box-shadow 0.22s;
 }
 .deal b {
   font-size: 0.95em;
@@ -1785,7 +1817,7 @@ footer a:active {
   height: var(--open-height);
   box-shadow: 0 12px 32px -8px #10182538, 0 3px 8px -3px #1018251f;
   transition:
-    height 0.5s cubic-bezier(0.28, 0.03, 0.21, 1.12),
+    height 0.5s var(--spring),
     box-shadow 0.32s,
     background-color 0.34s;
 }
@@ -1810,6 +1842,7 @@ footer a:active {
   white-space: nowrap;
   border-radius: 10px;
   outline-offset: -3px;
+  transition: transform 0.42s var(--settle);
 }
 .manager-toggle {
   display: flex;
@@ -1854,6 +1887,7 @@ footer a:active {
 .flow b {
   font-weight: 560;
   letter-spacing: -0.018em;
+  transition: color 0.22s;
 }
 .flow span {
   font-size: 0.9em;
@@ -1887,7 +1921,7 @@ footer a:active {
   background:
     linear-gradient(var(--button), var(--button)) top/100% 0 no-repeat,
     var(--line);
-  transition: background-size 0.52s var(--unfold);
+  transition: background-size 0.52s var(--spring);
 }
 .flow li:last-child::after {
   display: none;
@@ -1965,14 +1999,17 @@ footer a:active {
   width: 65%;
   max-width: 66px;
   border-radius: 9px 9px 0 0;
+  transform-origin: bottom;
   background: color-mix(in srgb, var(--blue) 26%, var(--paper));
   transition:
-    height 0.55s var(--unfold),
+    transform 0.46s var(--settle),
+    height 0.55s var(--spring),
     background-color 0.25s;
 }
 .chart span {
   height: 22px;
   line-height: 22px;
+  transition: color 0.22s;
 }
 .chart button[aria-pressed='true'] i {
   background: var(--button);
@@ -1983,6 +2020,11 @@ footer a:active {
 }
 .chart button:hover i {
   background-color: color-mix(in srgb, var(--button) 80%, var(--blue));
+  transform: scaleX(1.05);
+}
+.chart button:active i {
+  transform: scale(1.07, 0.94);
+  transition: transform 0.1s var(--ease), height 0.55s var(--spring);
 }
 .order-lines {
   align-content: start;
@@ -2121,6 +2163,9 @@ footer a:active {
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
+  }
+  .deal.dragging {
+    scale: none;
   }
   *,
   *::after,
