@@ -24,37 +24,96 @@ document.addEventListener('keydown', (e) => {
   }
 });
 
-// One solid highlight per group. CSS retargets from the current position on rapid clicks.
+// Move the centre past the destination once. Scale independently so the
+// highlight is smallest in transit and full size as it settles.
+function glide(bubble, from, to) {
+  const dx = to.x - from.x + (to.width - from.width) / 2;
+  const dy = to.y - from.y + (to.height - from.height) / 2;
+  const vertical = Math.abs(dy) > Math.abs(dx);
+  const distance = Math.hypot(dx, dy);
+  // A fast second click can select the item we're already passing over.
+  // Finish expanding in place instead of starting a second dip.
+  if (distance < 18) {
+    return [
+      bubble.animate(
+        [{ ...pillFrame(from), scale: from.scale }, { ...pillFrame(to), scale: 1 }],
+        { duration: 180, easing: 'ease-out' },
+      ),
+    ];
+  }
+
+  const strength = Math.min(1, distance / (vertical ? 50 : 80));
+  const shrink = (vertical ? 0.075 : 0.15) * strength;
+  const overshoot = Math.min(vertical ? 4 : 7, distance * 0.063);
+  const travel = vertical
+    ? Math.min(300, 235 + distance * 0.6)
+    : Math.min(355, 255 + distance * 0.47);
+  const duration = travel + (vertical ? 145 : 165);
+  const fraction = overshoot / distance;
+  const end = pillFrame(to);
+  const peak = {
+    ...end,
+    translate: `${to.x + dx * fraction}px ${to.y + dy * fraction}px`,
+    offset: travel / duration,
+    easing: 'ease-in-out',
+  };
+  const move = bubble.animate(
+    [{ ...pillFrame(from), easing: 'cubic-bezier(.33,0,.28,1)' }, peak, end],
+    { duration },
+  );
+  const resize = bubble.animate(
+    [
+      { scale: from.scale, easing: 'ease-in-out' },
+      { scale: 1 - shrink, offset: 0.38, easing: 'cubic-bezier(.32,0,.26,1)' },
+      { scale: 1 },
+    ],
+    { duration: travel },
+  );
+  return [move, resize];
+}
+
+function pillFrame({ x, y, width, height }) {
+  return { translate: `${x}px ${y}px`, width: width + 'px', height: height + 'px' };
+}
+
 function movingPill(group, selection) {
   const bubble = document.createElement('span');
   bubble.className = 'glider';
   bubble.setAttribute('aria-hidden', 'true');
   group.prepend(bubble);
   let target;
+  let animations = [];
   function sync(instant = false) {
     const next = group.querySelector(selection);
     if (next === target && !instant) return;
-    const previous = target;
+    // Sample the current position before interrupting an earlier click.
+    let from;
+    if (target && next && !instant && !reduced.matches && bubble.animate) {
+      const style = getComputedStyle(bubble);
+      const [x, y = 0] = style.translate.split(' ').map(parseFloat);
+      from = {
+        x,
+        y,
+        width: parseFloat(style.width),
+        height: parseFloat(style.height),
+        scale: parseFloat(style.scale),
+      };
+    }
+    for (const animation of animations) animation.cancel();
+    animations = [];
     target = next;
     group.classList.toggle('tracking', !!next);
     if (!next) return;
-
-    const x = next.offsetLeft;
-    const y = next.offsetTop;
-    const width = next.offsetWidth;
-    const height = next.offsetHeight;
-    // Settle immediately on initial layout, font loads and breakpoint changes.
-    let duration = 0;
-    if (previous && !instant) {
-      const dx = Math.abs(x + width / 2 - previous.offsetLeft - previous.offsetWidth / 2);
-      const dy = Math.abs(y - previous.offsetTop);
-      duration = dy > dx ? Math.min(360, 245 + dy) : Math.min(420, 275 + dx * 0.55);
-    }
-    bubble.style.setProperty('--slide-time', duration + 'ms');
-    bubble.style.transform = `translate3d(${x}px, ${y}px, 0)`;
-    bubble.style.width = width + 'px';
-    bubble.style.height = height + 'px';
+    const to = {
+      x: next.offsetLeft,
+      y: next.offsetTop,
+      width: next.offsetWidth,
+      height: next.offsetHeight,
+    };
+    Object.assign(bubble.style, pillFrame(to));
+    if (from) animations = glide(bubble, from, to);
   }
+  reduced.addEventListener('change', () => sync(true));
   new MutationObserver(() => sync()).observe(group, {
     subtree: true,
     attributes: true,
