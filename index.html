@@ -1,0 +1,565 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Александр — fullstack-разработчик · Сайты и AI-агенты</title>
+    <meta
+      name="description"
+      content="Александр, fullstack-разработчик. Сайты, веб-приложения, боты и автоматизация работы с заявками. Десять демонстрационных проектов."
+    />
+    <link rel="canonical" href="https://aleksandrgricenko.github.io/" />
+    <meta property="og:locale" content="ru_RU" />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://aleksandrgricenko.github.io/" />
+    <meta property="og:title" content="Александр — fullstack-разработчик" />
+    <meta
+      property="og:description"
+      content="Разрабатываю сайты, веб-приложения и AI-агентов. Примеры проектов, услуги и контакты."
+    />
+    <meta property="og:image" content="https://aleksandrgricenko.github.io/avatar.webp" />
+    <meta property="og:image:alt" content="Александр, fullstack-разработчик" />
+    <meta property="og:image:width" content="1254" />
+    <meta property="og:image:height" content="1254" />
+    <meta name="theme-color" content="#fafaf8" />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 36'%3E%3Cpath fill='%23116dfa' d='M0 34 17 2H26L9 34Z M27.5 9 40 34H30.5L23 18Z M14.5 34 20.5 23 26 34Z'/%3E%3C/svg%3E"
+    />
+    <script id="appearance">
+      (() => {
+        const root = document.documentElement;
+        const system = matchMedia('(prefers-color-scheme: dark)');
+        let mode = 'system';
+        try {
+          mode = localStorage.getItem('aleksandr.appearance') || mode;
+        } catch {}
+        function apply() {
+          const dark = mode === 'dark' || (mode === 'system' && system.matches);
+          root.dataset.theme = dark ? 'dark' : 'light';
+
+          const toggle = document.querySelector('.appearance');
+          if (toggle)
+            toggle.setAttribute('aria-label', dark ? 'Включить светлую тему' : 'Включить тёмную тему');
+          document.querySelector('meta[name=theme-color]').content = dark ? '#101216' : '#fafaf8';
+        }
+        system.addEventListener('change', apply);
+        document.addEventListener('DOMContentLoaded', apply, { once: true });
+        window.selectTheme = (value) => {
+          mode = value === (system.matches ? 'dark' : 'light') ? 'system' : value;
+          try {
+            localStorage.setItem('aleksandr.appearance', mode);
+          } catch {}
+          apply();
+        };
+        apply();
+      })();
+    </script>
+    <link rel="stylesheet" href="style.css" />
+    <script defer src="main.js"></script>
+  </head>
+  <body id="top">
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      width="0"
+      height="0"
+      style="position: absolute"
+      aria-hidden="true"
+    >
+      <symbol id="tg" viewBox="0 0 24 24">
+        <path
+          fill="currentColor"
+          d="M21.77 3.39C19.45 4.2 6.55 9.52 2.34 11.36c-2.24.94-1.36 1.8-.23 2.14l4.71 1.46c.88.23 1.29-.06 1.96-.45l9.04-5.94c.48-.31.94-.12.52.28l-7.16 6.58c-.83.78-.54 1.32.09 1.78l6.5 4.39c1.43.8 2.26.33 2.6-1.37.54-2.69 2.25-12.86 2.54-15.42.14-1.16-.34-1.68-1.14-1.42Z"
+        />
+      </symbol>
+    </svg>
+    <a class="skip" href="#content">Перейти к содержимому</a>
+    <header class="wrap">
+      <a href="#top" class="brand"
+        ><svg aria-hidden="true" viewBox="0 0 40 36" fill="currentColor">
+          <path d="M0 34 17 2H26L9 34Z M27.5 9 40 34H30.5L23 18Z M14.5 34 20.5 23 26 34Z" /></svg
+        >Александр</a
+      >
+      <nav id="nav" aria-label="Основное меню">
+        <a href="#works">Проекты</a><a href="#services">Услуги</a><a href="#process">Как работаю</a>
+      </nav>
+      <div class="tools">
+        <div class="theme">
+          <button class="appearance" aria-label="Сменить тему">
+            <svg viewBox="0 0 24 24" aria-hidden="true" class="sun">
+              <circle cx="12" cy="12" r="4.5" />
+              <path
+                d="M12 1v3m0 16v3M1 12h3m16 0h3M4 4l2.2 2.2m11.6 11.6L20 20M4 20l2.2-2.2M17.8 6.2 20 4"
+              />
+            </svg>
+            <svg viewBox="0 0 24 24" aria-hidden="true" class="moon">
+              <path d="M21.3 14.3A9.6 9.6 0 0 1 9.7 2.7 9.6 9.6 0 1 0 21.3 14.3Z" />
+            </svg>
+          </button>
+        </div>
+        <a class="pill reach" href="#contact">Связаться</a>
+        <button class="menu" aria-label="Меню" aria-expanded="false" aria-controls="nav"></button>
+      </div>
+    </header>
+    <main id="content" class="wrap">
+      <section class="intro">
+        <div class="pitch">
+          <h1>
+            Делаю сайты<br />и
+            <span
+              >AI-агентов<svg
+                class="ink"
+                viewBox="0 0 460 23"
+                preserveAspectRatio="none"
+                aria-hidden="true"
+              >
+                <path
+                  d="M2 17C53 8 132 2 199 3 289 1 378 7 450 15L460 18C395 13 341 10 288 10L318 11C244 9 120 10 54 16L7 21Q0 22 2 17Z"
+                  fill="currentColor"
+                /></svg
+            ></span>
+          </h1>
+          <p>
+            Я Александр, <span>fullstack-разработчик.</span><br />Создаю
+            <span>веб-приложения</span> и&nbsp;ботов, автоматизирую работу с&nbsp;CRM.
+          </p>
+          <a class="pill primary" href="#contact">Обсудить проект</a>
+        </div>
+        <div class="visual">
+          <img
+            src="avatar.webp"
+            alt="Александр, fullstack-разработчик"
+            width="1254"
+            height="1254"
+            decoding="async"
+            fetchpriority="high"
+          />
+        </div>
+      </section>
+      <section id="works">
+        <div class="section-head">
+          <h2>Проекты<span class="count" aria-live="polite">10</span></h2>
+          <div class="filters" role="group" aria-label="Фильтр проектов">
+            <button data-filter="all" aria-pressed="true">Все</button>
+            <button data-filter="site" aria-pressed="false">Сайты</button>
+            <button data-filter="ai" aria-pressed="false">AI и автоматизация</button>
+          </div>
+        </div>
+        <div class="gallery">
+          <a
+            href="https://meridian-travel-club.vercel.app"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="project"
+            data-type="site"
+          >
+            <div class="image">
+              <img
+                src="meridian.webp"
+                width="1280"
+                height="720"
+                loading="lazy"
+                decoding="async"
+                alt=""
+              /><span>Открыть сайт</span>
+            </div>
+            <h3>Меридиан</h3>
+            <p>Клуб горных походов с каталогом маршрутов</p>
+          </a>
+          <a
+            href="https://nimbus-assist.vercel.app"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="project"
+            data-type="ai"
+          >
+            <div class="image">
+              <img
+                src="nimbus.webp"
+                width="1280"
+                height="720"
+                loading="lazy"
+                decoding="async"
+                alt=""
+              /><span>Открыть сайт</span>
+            </div>
+            <h3>Nimbus</h3>
+            <p>ИИ-ассистент для работы с облачной инфраструктурой</p>
+          </a>
+          <a
+            href="https://domenta-smart-home.vercel.app"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="project"
+            data-type="site"
+          >
+            <div class="image">
+              <img
+                src="domenta.webp"
+                width="1280"
+                height="720"
+                loading="lazy"
+                decoding="async"
+                alt=""
+              /><span>Открыть сайт</span>
+            </div>
+            <h3>Domenta</h3>
+            <p>Интерактивная презентация системы умного дома</p>
+          </a>
+          <a
+            href="https://lead-konveyer.vercel.app"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="project"
+            data-type="ai"
+          >
+            <div class="image">
+              <img
+                src="lead-konveyer.webp"
+                width="1280"
+                height="720"
+                loading="lazy"
+                decoding="async"
+                alt=""
+              /><span>Открыть сайт</span>
+            </div>
+            <h3>Лид-конвейер</h3>
+            <p>Автоматическая обработка заявок и передача в CRM</p>
+          </a>
+          <a
+            href="https://sozvon-one.vercel.app"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="project"
+            data-type="site"
+          >
+            <div class="image">
+              <img
+                src="sozvon.webp"
+                width="1280"
+                height="720"
+                loading="lazy"
+                decoding="async"
+                alt=""
+              /><span>Открыть сайт</span>
+            </div>
+            <h3>Созвон</h3>
+            <p>Платформа для видеовстреч и командной работы</p>
+          </a>
+          <a
+            href="https://sokolov-psy-demo.vercel.app"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="project"
+            data-type="site"
+          >
+            <div class="image">
+              <img
+                src="svetlo.webp"
+                width="1280"
+                height="720"
+                loading="lazy"
+                decoding="async"
+                alt=""
+              /><span>Открыть сайт</span>
+            </div>
+            <h3>Светло</h3>
+            <p>Сервис подбора психолога для онлайн-консультаций</p>
+          </a>
+          <a
+            href="https://nastavnik-gamma.vercel.app"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="project"
+            data-type="ai"
+          >
+            <div class="image">
+              <img
+                src="nastavnik.webp"
+                width="1280"
+                height="720"
+                loading="lazy"
+                decoding="async"
+                alt=""
+              /><span>Открыть сайт</span>
+            </div>
+            <h3>Наставник</h3>
+            <p>ИИ для подготовки уроков и проверки заданий</p>
+          </a>
+          <a
+            href="https://tropa-severa.vercel.app"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="project"
+            data-type="site"
+          >
+            <div class="image">
+              <img
+                src="tropa-severa.webp"
+                width="1280"
+                height="720"
+                loading="lazy"
+                decoding="async"
+                alt=""
+              /><span>Открыть сайт</span>
+            </div>
+            <h3>Тропа Севера</h3>
+            <p>Сайт экспедиции по тайге с программой поездки</p>
+          </a>
+          <a
+            href="https://belogorye.vercel.app"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="project"
+            data-type="site"
+          >
+            <div class="image">
+              <img
+                src="belogorye.webp"
+                width="1280"
+                height="720"
+                loading="lazy"
+                decoding="async"
+                alt=""
+              /><span>Открыть сайт</span>
+            </div>
+            <h3>Белогорье</h3>
+            <p>Горнолыжный курорт и школа катания</p>
+          </a>
+          <a
+            href="https://aivi-landing.vercel.app"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="project"
+            data-type="ai"
+          >
+            <div class="image">
+              <img
+                src="aivi.webp"
+                width="1280"
+                height="720"
+                loading="lazy"
+                decoding="async"
+                alt=""
+              /><span>Открыть сайт</span>
+            </div>
+            <h3>Айви</h3>
+            <p>Виртуальный помощник для посетителей сайта</p>
+          </a>
+        </div>
+        <p class="note">В подборке представлены демопроекты. Каждый можно открыть в новой вкладке.</p>
+      </section>
+      <section class="info" id="services">
+        <h2>Услуги</h2>
+        <div>
+          <div class="service">
+            <h3>
+              <button
+                class="service-title"
+                aria-controls="info1"
+                aria-expanded="true"
+                aria-disabled="true"
+              >
+                Сайты и лендинги
+              </button>
+            </h3>
+            <div id="info1" class="answer">
+              <div>
+                <p>
+                  Обсудим ваши задачи и требования. Подготовлю макет, а после согласования создам сайт
+                  для компьютеров и телефонов. Подключу формы и настрою отправку заявок в Telegram или
+                  CRM.
+                </p>
+              </div>
+            </div>
+          </div>
+          <div class="service">
+            <h3>
+              <button
+                class="service-title"
+                aria-controls="info2"
+                aria-expanded="false"
+                aria-disabled="false"
+              >
+                Веб-приложения
+              </button>
+            </h3>
+            <div id="info2" class="answer" inert>
+              <div>
+                <p>
+                  Разработаю личный кабинет, панель управления или каталог. Настрою доступ для
+                  сотрудников и подключу данные из ваших сервисов.
+                </p>
+              </div>
+            </div>
+          </div>
+          <div class="service">
+            <h3>
+              <button
+                class="service-title"
+                aria-controls="info3"
+                aria-expanded="false"
+                aria-disabled="false"
+              >
+                AI-агенты и боты
+              </button>
+            </h3>
+            <div id="info3" class="answer" inert>
+              <div>
+                <p>
+                  Настрою помощника, который отвечает по вашим материалам, уточняет детали заказа и
+                  передаёт диалог менеджеру, когда нужна помощь человека.
+                </p>
+              </div>
+            </div>
+          </div>
+          <div class="service">
+            <h3>
+              <button
+                class="service-title"
+                aria-controls="info4"
+                aria-expanded="false"
+                aria-disabled="false"
+              >
+                Автоматизация и CRM
+              </button>
+            </h3>
+            <div id="info4" class="answer" inert>
+              <div>
+                <p>
+                  Свяжу сайт, мессенджеры и CRM. Например, после заполнения формы в CRM появится сделка,
+                  а менеджер получит уведомление в Telegram.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+      <section class="info" id="process">
+        <h2>Как работаю</h2>
+        <ol class="steps">
+          <li>
+            <h3>Обсуждаем задачу</h3>
+            <p>
+              Вы рассказываете, что хотите сделать и как сейчас устроена работа. Вместе составляем
+              техническое задание, согласуем сроки и стоимость.
+            </p>
+          </li>
+          <li>
+            <h3>Заключаем договор</h3>
+            <p>
+              Когда техническое задание готово, подписываем договор. Начинаю работу после предоплаты 50%.
+            </p>
+          </li>
+          <li>
+            <h3>Согласуем прототип</h3>
+            <p>
+              Для сайта покажу макет, для бота — пример диалога. Вместе пройдём путь клиента и уточним
+              детали до начала разработки.
+            </p>
+          </li>
+          <li>
+            <h3>Разрабатываю и тестирую</h3>
+            <p>
+              Подключаю сервисы и проверяю основные сценарии. Присылаю ссылку, чтобы вы могли всё
+              попробовать до запуска.
+            </p>
+          </li>
+          <li>
+            <h3>Запускаю и передаю доступы</h3>
+            <p>
+              После финальных правок публикую проект, показываю, как им пользоваться, и остаюсь на связи.
+            </p>
+          </li>
+        </ol>
+      </section>
+      <section id="contact" class="contact">
+        <div>
+          <h2>Обсудим проект?</h2>
+          <p>Напишите, что нужно сделать и к какому сроку. Если есть примеры, пришлите ссылки.</p>
+        </div>
+        <div class="contact-links">
+          <div class="channel">
+            <a
+              class="pill tg"
+              href="https://t.me/gricenkoaleksandr"
+              target="_blank"
+              rel="noopener noreferrer"
+              ><svg width="21" height="21" aria-hidden="true"><use href="#tg" /></svg>Написать в
+              Telegram</a
+            >
+            <button
+              class="copy"
+              title="Скопировать имя в Telegram"
+              aria-label="Скопировать имя в Telegram @gricenkoaleksandr"
+            >
+              <span>@gricenkoaleksandr</span
+              ><svg
+                aria-hidden="true"
+                width="17"
+                height="17"
+                viewBox="0 0 20 20"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.6"
+              >
+                <rect x="7" y="6.5" width="10" height="11" rx="2" />
+                <path d="M4 13H3V3h10v1" /></svg
+              ><output aria-live="polite"></output>
+            </button>
+          </div>
+          <div class="channel">
+            <a
+              class="pill max"
+              href="https://max.ru/u/f9LHodD0cOKPlTVaAR31e4xxWM0xg3c8dgJ1r8wl21LL19WeqHIumcZg4lk"
+              target="_blank"
+              rel="noopener noreferrer"
+              ><svg width="21" height="21" aria-hidden="true" viewBox="0 0 100 100">
+                <path
+                  d="M50.7571 0.261719C78.2929 0.261719 99.8857 22.5974 99.8857 50.1474C99.8857 77.6974 77.6071 99.4903 51.0214 99.4903C41.5857 99.4903 37.0143 98.1617 29.65 92.9474C29.1429 92.5903 28.45 92.6831 28.0214 93.1403C22.3571 99.1831 7.85 103.426 7.18571 95.176C7.18571 80.7903 0 71.4474 0 49.876C0 21.5546 23.2214 0.261719 50.7571 0.261719ZM51.5286 24.8117C38.4643 24.126 28.2643 33.1974 26.0143 47.3831C24.15 59.1332 27.45 73.4546 30.2786 74.176C31.4786 74.4832 34.3571 72.276 36.4571 70.2974C36.85 69.926 37.45 69.8617 37.9071 70.1474C41.1786 72.1474 44.8786 73.6474 48.9571 73.8617C62.3714 74.5617 74.2571 64.0617 74.9643 50.6474C75.6643 37.2331 64.9429 25.5046 51.5286 24.8046V24.8117Z"
+                  fill="white"
+                /></svg
+              >Написать в MAX</a
+            >
+            <button
+              class="copy"
+              title="Скопировать номер телефона"
+              aria-label="Скопировать номер телефона +7 951 643 39 44"
+            >
+              <span>+7 951 643 39 44</span
+              ><svg
+                aria-hidden="true"
+                width="17"
+                height="17"
+                viewBox="0 0 20 20"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.6"
+              >
+                <rect x="7" y="6.5" width="10" height="11" rx="2" />
+                <path d="M4 13H3V3h10v1" /></svg
+              ><output aria-live="polite"></output>
+            </button>
+          </div>
+        </div>
+      </section>
+    </main>
+    <footer class="wrap">
+      <span>© Александр, 2026</span
+      ><a href="#top"
+        >Наверх<svg
+          width="18"
+          height="18"
+          viewBox="0 0 20 20"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.7"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <path d="M10 17V3m-6 6 6-6 6 6" /></svg
+      ></a>
+    </footer>
+  </body>
+</html>
