@@ -1367,12 +1367,14 @@ footer a:active {
 .data-dialog a {
   text-decoration: underline;
   text-underline-offset: 3px;
+  overflow-wrap: anywhere;
+  font-size: clamp(0.875rem, 4.2vw, 1rem);
 }
 html:has(.data-dialog[open]) {
   overflow: hidden;
 }
 .data-dialog {
-  width: min(560px, 92vw);
+  width: min(460px, 92vw);
   max-height: 86dvh;
   background: var(--paper);
   color: var(--ink);
@@ -1396,16 +1398,14 @@ html:has(.data-dialog[open]) {
 .data-dialog h2 {
   font-size: clamp(1.45rem, 4vw, 2rem);
 }
-.data-dialog h3 {
-  font-size: 1.1rem;
-  margin: 22px 0 8px;
-  font-weight: 600;
-}
-.data-dialog p {
-  color: var(--dim);
-  line-height: 1.52;
-  margin-top: 8px;
-  text-wrap: pretty;
+.data-dialog address {
+  display: grid;
+  gap: 6px;
+  margin-top: 18px;
+  line-height: 1.45;
+  font-style: normal;
+  font-size: clamp(0.94rem, 4.4vw, 1.1rem);
+  text-wrap: balance;
 }
 @media (min-width: 781px) and (max-width: 860px) {
   nav a {
