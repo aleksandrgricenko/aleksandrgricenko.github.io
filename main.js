@@ -44,7 +44,7 @@ document.addEventListener('keydown', (e) => {
 
 // Let the leading edge pull ahead, then let the trailing edge catch up.
 // Only the highlight changes shape. Labels stay on their original baseline.
-function glide(bubble, from, to) {
+function glide(bubble, from, to, carry = 0) {
   const dx = to.x - from.x + (to.width - from.width) / 2;
   const dy = to.y - from.y + (to.height - from.height) / 2;
   const vertical = Math.abs(dy) > Math.abs(dx);
@@ -69,7 +69,9 @@ function glide(bubble, from, to) {
   const strength = Math.min(1, distance / (vertical ? 50 : 80)) * weight;
   const overshoot = Math.min(vertical ? 2.1 : 3.4, distance * 0.033) * weight;
   const travel =
-    tempo * (vertical ? Math.min(285, 218 + distance * 0.6) : Math.min(330, 240 + distance * 0.45));
+    tempo *
+    (1 - 0.48 * carry) *
+    (vertical ? Math.min(285, 218 + distance * 0.6) : Math.min(330, 240 + distance * 0.45));
   const settle = (vertical ? 270 : 300) * tempo;
   const duration = travel + settle;
   const fraction = overshoot / distance;
@@ -83,7 +85,7 @@ function glide(bubble, from, to) {
     easing: `cubic-bezier(${turn},0,.42,1)`,
   };
   const move = bubble.animate(
-    [{ ...pillFrame(from), easing: 'cubic-bezier(.33,0,.28,1)' }, peak, end],
+    [{ ...pillFrame(from), easing: `cubic-bezier(.33,${carry},.28,1)` }, peak, end],
     { duration },
   );
   // Keep the cross-axis motion small on wide, vertically stacked buttons.
@@ -114,79 +116,29 @@ function pillFrame({ x, y, width, height }) {
   return { translate: `${x}px ${y}px`, width: width + 'px', height: height + 'px' };
 }
 
-// A hover can cross several rows before a single tab animation would finish.
-// Keep position and velocity between targets instead of restarting the easing.
-function rowFollower(bubble) {
-  let y = 0, goal = 0, velocity = 0, stretch = 0;
-  let frame = 0, lastFrame = 0, lastChange = 0, rate = 24;
-  function update(now) {
-    const elapsed = Math.min(50, Math.max(0, now - lastFrame));
-    lastFrame = now;
-    // Small integration steps keep the response stable across refresh rates.
-    const steps = Math.ceil(elapsed / 2);
-    for (let i = 0; i < steps; i++) {
-      const dt = elapsed / steps / 1000;
-      velocity += ((goal - y) * rate - 1.5 * velocity) * rate * dt;
-      y += velocity * dt;
-    }
-    const extension = Math.min(1, Math.abs(velocity) / (rate * 18));
-    stretch += (extension - stretch) * (1 - Math.exp(-elapsed / 42));
-    if (Math.abs(y - goal) < 0.03 && Math.abs(velocity) < 1 && stretch < 0.005) {
-      y = goal;
-      velocity = stretch = frame = 0;
-    } else {
-      frame = requestAnimationFrame(update);
-    }
-    bubble.style.translate = '0px ' + y + 'px';
-    bubble.style.transform = stretch ? `scale(${1 - stretch * 0.035}, ${1 + stretch * 0.12})` : '';
-  }
-  return (top, instant) => {
-    const now = performance.now();
-    if (instant) {
-      cancelAnimationFrame(frame);
-      frame = velocity = stretch = 0;
-      goal = y = top;
-      lastChange = now;
-      bubble.style.transform = '';
-      return;
-    }
-    const rows = Math.max(1, Math.abs(top - goal) / bubble.offsetHeight);
-    const msPerRow = (now - lastChange) / rows;
-    const speed = Math.max(0, 1 - msPerRow / 190);
-    rate = 24 + 166 * speed * speed;
-    lastChange = now;
-    goal = top;
-    if (!frame) {
-      lastFrame = now;
-      frame = requestAnimationFrame(update);
-    }
-  };
-}
-
-function createGlider(group, follower) {
+function createGlider(group, { continuous = false } = {}) {
   const bubble = document.createElement('span');
   bubble.className = 'glider';
   bubble.setAttribute('aria-hidden', 'true');
   group.prepend(bubble);
-  const follow = follower?.(bubble);
   let target;
   let animations = [];
   return function move(next, instant = false) {
     if (next === target && !instant) return;
     const animate = next && !instant && !reduced.matches && bubble.animate;
-    if (follow) {
-      const snap = !target || !animate;
-      follow(next?.offsetTop ?? 0, snap);
-      if (!snap) {
-        target = next;
-        return;
-      }
-    }
     // Sample the current position before interrupting an earlier click.
     let from;
+    let carry = 0;
     if (target && animate) {
       const style = getComputedStyle(bubble);
       const [x, y = 0] = style.translate.split(' ').map(parseFloat);
+      // Only a rapid row change needs a head start. Keep the original
+      // stretch, compression and settling time, even when reversing.
+      if (continuous && animations.length) {
+        const progress = Math.min(1, animations[0].currentTime / 160);
+        carry = 1 - progress * progress;
+        if ((target.offsetTop - y) * (next.offsetTop - y) < 0) carry *= 0.74;
+      }
       from = {
         x,
         y,
@@ -209,7 +161,7 @@ function createGlider(group, follower) {
     Object.assign(bubble.style, pillFrame(to));
     if (!animate) return;
     if (from) {
-      animations = glide(bubble, from, to);
+      animations = glide(bubble, from, to, carry);
     } else {
       // Open at the selected label when there is no previous target.
       animations = [
@@ -679,7 +631,7 @@ function setupShowcase() {
   const board = find('.board');
   const lanes = buttons('.lane');
   const manager = find('.manager');
-  const highlight = createGlider(manager, rowFollower);
+  const highlight = createGlider(manager, { continuous: true });
   const toggle = find('.manager-toggle');
   const value = find('#manager-value');
   const options = find('#manager-options');
