@@ -22,6 +22,8 @@
   --wide: min(87%, 1320px);
   --step-size: clamp(1.35rem, 2.05vw, 2rem);
   --ease: cubic-bezier(0.22, 0.72, 0.2, 1);
+  --unfold: cubic-bezier(0.32, 0, 0.24, 1);
+  --settle: cubic-bezier(0.26, 1.43, 0.42, 1);
   color-scheme: light;
 }
 :root[data-theme='dark'] {
@@ -226,7 +228,7 @@ h1 span {
   margin-right: 3.2%;
   flex: none;
   aspect-ratio: 1;
-  animation: appear 0.62s var(--ease) backwards;
+  animation: appear 0.76s var(--settle) backwards;
 }
 .visual img {
   width: 100%;
@@ -290,13 +292,13 @@ h2 {
   background: var(--tint);
   isolation: isolate;
   transition:
-    transform 0.35s var(--ease),
+    transform 0.48s var(--settle),
     background-color 0.3s;
 }
 .image img {
   width: 100%;
   height: auto;
-  transition: transform 0.55s cubic-bezier(0.24, 0.74, 0.32, 1);
+  transition: transform 0.65s var(--ease);
 }
 .image span {
   display: block;
@@ -308,10 +310,10 @@ h2 {
   background: var(--paper);
   padding: 12px 19px;
   opacity: 0;
-  transform: scale(0.93);
+  transform: scale(0.9);
   transition:
     opacity 0.34s ease,
-    transform 0.44s var(--ease),
+    transform 0.54s var(--settle),
     background-color 0.34s,
     color 0.3s;
 }
@@ -383,11 +385,11 @@ h2 {
   height: 23px;
   flex: none;
   background:
-    linear-gradient(var(--blue) 0 0) center/100% 2px no-repeat,
-    linear-gradient(var(--blue) 0 0) center/2px 100% no-repeat;
+    linear-gradient(currentColor 0 0) center/100% 2px no-repeat,
+    linear-gradient(currentColor 0 0) center/2px 100% no-repeat;
   transition:
-    transform 0.35s var(--ease),
-    background-size 0.3s;
+    transform 0.55s var(--settle),
+    background-size 0.38s var(--unfold);
 }
 .service-title[aria-expanded='true']::after {
   transform: rotate(180deg);
@@ -395,7 +397,6 @@ h2 {
     100% 2px,
     2px 0;
 }
-.service-title:hover,
 .service-title[aria-expanded='true'] {
   color: var(--blue);
 }
@@ -515,7 +516,7 @@ h2 {
 .copy output {
   transition:
     opacity 0.22s,
-    transform 0.28s var(--ease);
+    transform 0.45s var(--settle);
 }
 .copy output {
   position: absolute;
@@ -586,7 +587,7 @@ footer {
   border-radius: 50%;
   transition:
     background-color 0.23s,
-    transform 0.25s var(--ease);
+    transform 0.44s var(--settle);
 }
 .appearance svg {
   grid-area: 1/1;
@@ -598,7 +599,7 @@ footer {
   stroke-linecap: round;
   stroke-linejoin: round;
   transition:
-    transform 0.5s var(--ease),
+    transform 0.58s var(--settle),
     opacity 0.25s;
 }
 [data-theme='light'] .sun,
@@ -700,14 +701,14 @@ nav a,
     color 0.22s,
     background-color 0.26s,
     opacity 0.2s,
-    transform 0.32s var(--ease);
+    transform 0.44s var(--settle);
 }
 .pill {
   transition:
     color 0.26s,
     background-color 0.3s,
     border-color 0.3s,
-    transform 0.33s var(--ease),
+    transform 0.48s var(--settle),
     box-shadow 0.33s,
     filter 0.3s;
 }
@@ -723,6 +724,7 @@ nav a,
 }
 .project:active .image {
   transform: scale(0.985);
+  transition-duration: 0.13s;
 }
 .pill:active,
 .copy:active,
@@ -734,40 +736,57 @@ nav a:active,
 footer a:active {
   transform: scale(0.965);
   transition-duration: 0.13s;
+  transition-timing-function: var(--ease);
 }
 .gallery {
   transition:
-    opacity 0.15s,
-    transform 0.2s var(--ease);
+    opacity 0.32s,
+    transform 0.5s var(--settle);
 }
 .gallery.changing {
   opacity: 0;
-  transform: translateY(5px);
+  transform: translateY(7px);
+  transition:
+    opacity 0.15s,
+    transform 0.15s var(--unfold);
 }
-.gallery.enter {
-  animation: appear 0.4s var(--ease) backwards;
+.count {
+  transition:
+    background-color 0.3s,
+    transform 0.5s var(--settle);
+}
+#works:has(.gallery.changing) .count {
+  transform: scale(0.86);
+  transition-duration: 0.15s;
+  transition-timing-function: var(--ease);
 }
 .service-title {
-  transition:
-    color 0.28s,
-    transform 0.3s var(--ease);
+  transition: color 0.25s;
+}
+.service-title span {
+  transition: transform 0.48s var(--settle);
 }
 .service-title[aria-expanded='true'] {
   cursor: default;
 }
-.service-title[aria-expanded='false']:hover {
-  transform: translateX(4px);
+@media (hover: hover) and (pointer: fine) {
+  .service-title[aria-expanded='false']:hover span {
+    transform: translateX(6px);
+    transition-delay: 0.035s;
+  }
 }
-.service-title[aria-expanded='false']:active {
-  transform: translateX(2px) scale(0.99);
+.service-title[aria-expanded='false']:active span {
+  transform: translateX(2px);
+  transition: transform 0.12s var(--ease);
 }
 .answer {
   display: grid;
   grid-template-rows: 0fr;
   opacity: 0;
+  /* Both rows share the same timing so their heights change together. */
   transition:
-    grid-template-rows 0.46s var(--ease),
-    opacity 0.26s;
+    grid-template-rows 0.54s var(--unfold),
+    opacity 0.18s;
   overflow-anchor: none;
 }
 .answer > div {
@@ -777,28 +796,31 @@ footer a:active {
 .answer:not([inert]) {
   grid-template-rows: 1fr;
   opacity: 1;
-  transition-duration: 0.46s, 0.35s;
-  transition-delay: 0s, 0.06s;
+  transition-duration: 0.54s, 0.34s;
+  transition-delay: 0s, 0.09s;
 }
 .answer p {
-  transform: translateY(-5px);
+  transform: translate(5px, -7px);
   transition:
-    transform 0.42s var(--ease),
+    transform 0.24s var(--ease),
     color 0.3s;
 }
 .answer:not([inert]) p {
   transform: none;
+  transition:
+    transform 0.52s 0.08s var(--settle),
+    color 0.3s;
 }
 #services {
   overflow-anchor: none;
 }
 .appear {
-  animation: appear 0.55s var(--ease) backwards;
+  animation: appear 0.65s var(--settle) backwards;
 }
 .pitch > h1,
 .pitch > p,
 .pitch > .pill {
-  animation: appear 0.6s var(--ease) backwards;
+  animation: appear 0.68s var(--settle) backwards;
 }
 .pitch > p {
   animation-delay: 0.07s;
@@ -809,11 +831,11 @@ footer a:active {
 @keyframes appear {
   from {
     opacity: 0;
-    transform: translateY(14px);
+    translate: 0 14px;
   }
   to {
     opacity: 1;
-    transform: translateY(0);
+    translate: 0 0;
   }
 }
 @media (min-width: 1091px) and (max-width: 1190px) {
@@ -909,7 +931,7 @@ footer a:active {
     height: 2px;
     width: 24px;
     background: var(--ink);
-    transition: transform 0.18s;
+    transition: transform 0.4s var(--settle);
   }
   .menu[aria-expanded='true']::before {
     transform: translateY(4px) rotate(45deg);
@@ -929,8 +951,8 @@ footer a:active {
     transform: translateY(-8px);
     transition:
       opacity 0.22s,
-      transform 0.28s var(--ease),
-      visibility 0.25s,
+      transform 0.36s var(--unfold),
+      visibility 0.28s,
       background-color 0.32s;
     position: absolute;
     top: 100%;
@@ -1267,13 +1289,14 @@ footer a:active {
   transition:
     color 0.26s,
     background-color 0.28s,
-    transform 0.3s var(--ease);
+    transform 0.42s var(--settle);
 }
 .demo button:hover {
   background: var(--tint);
 }
 .demo button:active {
   transform: scale(0.96);
+  transition: transform 0.12s var(--ease);
 }
 .dialogue {
   flex: 1;
@@ -1288,8 +1311,15 @@ footer a:active {
   align-items: flex-start;
   gap: 0.8em;
   min-width: 0;
+  transition: opacity 0.24s 0.09s;
 }
-.script[aria-hidden],
+.script[aria-hidden] {
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 0.14s,
+    visibility 0s 0.14s;
+}
 .line:not(.sent, .typing) {
   visibility: hidden;
 }
@@ -1310,7 +1340,7 @@ footer a:active {
 }
 .line.sent,
 .line.typing {
-  animation: message-in 0.46s var(--ease) backwards;
+  animation: message-in 0.54s var(--settle) backwards;
 }
 .line.client {
   align-self: flex-end;
@@ -1322,7 +1352,7 @@ footer a:active {
 @keyframes message-in {
   from {
     opacity: 0;
-    transform: translateY(8px) scale(0.955);
+    transform: translateY(8px) scale(0.95, 0.9);
   }
 }
 .typing {
@@ -1383,7 +1413,7 @@ footer a:active {
   display: block;
 }
 .finished .outcome > * {
-  animation: message-in 0.48s var(--ease) backwards;
+  animation: message-in 0.54s var(--settle) backwards;
 }
 .outcome::before {
   content: '';

@@ -298,7 +298,6 @@ tabs.forEach(
       if (tab.getAttribute('aria-pressed') === 'true') return;
       clearTimeout(pending);
       tabs.forEach((t) => t.setAttribute('aria-pressed', String(t === tab)));
-      gallery.classList.remove('enter');
       gallery.classList.add('changing');
       pending = setTimeout(
         () => {
@@ -309,7 +308,6 @@ tabs.forEach(
           });
           document.querySelector('.count').textContent = count;
           gallery.classList.remove('changing');
-          gallery.classList.add('enter');
         },
         reduced.matches ? 0 : 155,
       );
@@ -345,7 +343,12 @@ document.querySelectorAll('.copy').forEach((copy) => {
     copy.classList.add('done');
     timer = setTimeout(() => {
       copy.classList.remove('done');
-      status.textContent = '';
+      timer = setTimeout(
+        () => {
+          status.textContent = '';
+        },
+        reduced.matches ? 0 : 230,
+      );
     }, 1750);
   };
 });
@@ -361,7 +364,9 @@ if (!reduced.matches && 'IntersectionObserver' in window) {
     { rootMargin: '0px 0px 32px' },
   );
   document
-    .querySelectorAll('.project,.info h2,.steps li,.contact>div')
+    .querySelectorAll(
+      '.project, .info > h2, .service, .agent-intro, .demo, .agent > .primary, .steps li, .contact > div',
+    )
     .forEach((node) => observer.observe(node));
 }
 
