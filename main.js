@@ -581,16 +581,13 @@ function setupShowcase() {
   };
   let active = find('#bot-panel');
   const heights = new WeakMap();
-  function fit(el, before) {
+  function fit(el, before, timing = { duration: 520, easing: spring }) {
     heights.get(el)?.cancel();
     const after = el.getBoundingClientRect().height;
     if (reduced.matches || !el.animate || !before || Math.abs(before - after) < 0.5) return;
     heights.set(
       el,
-      el.animate([{ height: before + 'px' }, { height: after + 'px' }], {
-        duration: 520,
-        easing: spring,
-      }),
+      el.animate([{ height: before + 'px' }, { height: after + 'px' }], timing),
     );
   }
   function show(id, jump = false) {
@@ -674,7 +671,7 @@ function setupShowcase() {
     const positions = deals.map((item) => item.card.getBoundingClientRect());
     for (const item of deals) item.motion?.cancel();
     change();
-    fit(board, height);
+    fit(board, height, { duration: 360, easing: 'cubic-bezier(.32,0,.24,1)' });
     if (!height || reduced.matches || !board.animate) return;
     const ends = deals.map((item) => item.card.getBoundingClientRect());
     deals.forEach((item, i) => {
