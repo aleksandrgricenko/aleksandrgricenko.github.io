@@ -114,15 +114,14 @@ function pillFrame({ x, y, width, height }) {
   return { translate: `${x}px ${y}px`, width: width + 'px', height: height + 'px' };
 }
 
-function movingPill(group, selection) {
+function createGlider(group) {
   const bubble = document.createElement('span');
   bubble.className = 'glider';
   bubble.setAttribute('aria-hidden', 'true');
   group.prepend(bubble);
   let target;
   let animations = [];
-  function sync(instant = false) {
-    const next = group.querySelector(selection);
+  return function move(next, instant = false) {
     if (next === target && !instant) return;
     const animate = next && !instant && !reduced.matches && bubble.animate;
     // Sample the current position before interrupting an earlier click.
@@ -154,7 +153,7 @@ function movingPill(group, selection) {
     if (from) {
       animations = glide(bubble, from, to);
     } else {
-      // From the hero there is no previous tab. Open at the selected label.
+      // Open at the selected label when there is no previous target.
       animations = [
         bubble.animate(
           [
@@ -166,7 +165,12 @@ function movingPill(group, selection) {
         ),
       ];
     }
-  }
+  };
+}
+
+function movingPill(group, selection) {
+  const move = createGlider(group);
+  const sync = (instant = false) => move(group.querySelector(selection), instant);
   reduced.addEventListener('change', () => sync(true));
   const size = new ResizeObserver(() => sync(true));
   size.observe(group);
@@ -619,6 +623,7 @@ function setupShowcase() {
   const board = find('.board');
   const lanes = buttons('.lane');
   const manager = find('.manager');
+  const highlight = createGlider(manager);
   const toggle = find('.manager-toggle');
   const value = find('#manager-value');
   const options = find('#manager-options');
@@ -693,13 +698,29 @@ function setupShowcase() {
     if (options.inert) return;
     toggle.setAttribute('aria-expanded', 'false');
     options.inert = true;
+    highlight(null);
   }
   function openManager() {
     // Keep the rows in place during collapse. Rebuild the visible set on opening.
     owners.forEach((button, index) => (button.hidden = index === selected.owner));
     options.inert = false;
+    manager.style.setProperty('--open-height', toggle.offsetHeight + options.offsetHeight + 'px');
     toggle.setAttribute('aria-expanded', 'true');
+    highlight(toggle);
   }
+  function previewManager(event) {
+    if (options.inert || event.pointerType === 'touch') return;
+    const row = event.target.closest('button');
+    if (row) highlight(row);
+  }
+  manager.onpointerover = previewManager;
+  manager.addEventListener('focusin', previewManager);
+  manager.onpointerleave = () => {
+    if (!options.inert) highlight(toggle);
+  };
+  new ResizeObserver(() => {
+    if (!options.inert) highlight(manager.querySelector('button:hover, button:focus-visible') || toggle, true);
+  }).observe(toggle);
   toggle.onclick = () => (options.inert ? openManager() : closeManager());
   owners.forEach((button, index) => {
     button.onclick = () => {

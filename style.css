@@ -1762,13 +1762,49 @@ footer a:active {
 #manager-label {
   line-height: 44px;
 }
-.manager {
+.manager-slot {
+  position: relative;
   width: 10em;
+  height: 44px;
+}
+.manager {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 1;
+  height: 100%;
+  overflow: clip;
   background: var(--reply);
   color: var(--ink);
   border-radius: 14px;
+  transition:
+    height 0.29s var(--unfold),
+    box-shadow 0.28s,
+    background-color 0.34s;
+}
+.manager.tracking {
+  height: var(--open-height);
+  box-shadow: 0 12px 32px -8px #10182538, 0 3px 8px -3px #1018251f;
+  transition:
+    height 0.5s cubic-bezier(0.28, 0.03, 0.21, 1.12),
+    box-shadow 0.32s,
+    background-color 0.34s;
+}
+.manager .glider {
+  background: transparent;
+}
+.manager .glider::before {
+  content: '';
+  position: absolute;
+  inset: 3px 4px;
+  border-radius: 11px;
+  background: #dce2ea;
+}
+[data-theme='dark'] .manager .glider::before {
+  background: var(--paper);
 }
 .manager button {
+  width: 100%;
+  padding: 0 10px 0 13px;
   height: 44px;
   text-align: left;
   white-space: nowrap;
@@ -1779,8 +1815,6 @@ footer a:active {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  width: 100%;
-  padding: 0 10px 0 13px;
 }
 .manager-toggle svg {
   transition: transform 0.44s var(--settle);
@@ -1790,48 +1824,16 @@ footer a:active {
 }
 #manager-options {
   display: grid;
-  grid-template-rows: 0fr;
   opacity: 0;
   visibility: hidden;
   transition:
-    grid-template-rows 0.3s var(--unfold),
     opacity 0.16s,
-    visibility 0s 0.3s;
+    visibility 0s 0.29s;
 }
 #manager-options:not([inert]) {
-  grid-template-rows: 1fr;
   opacity: 1;
   visibility: visible;
-  transition:
-    grid-template-rows 0.36s var(--unfold),
-    opacity 0.24s 0.04s;
-}
-#manager-options > div {
-  min-height: 0;
-  overflow: clip;
-  display: flex;
-  flex-direction: column;
-}
-#manager-options button {
-  flex: none;
-  margin: 0 4px;
-  padding: 0 9px;
-  transform: translateY(-6px);
-  transition:
-    transform 0.4s var(--settle),
-    background-color 0.2s;
-}
-#manager-options > div::after {
-  content: '';
-  flex: 0 0 4px;
-}
-#manager-options:not([inert]) button {
-  transform: none;
-}
-@media (hover: hover) {
-  #manager-options button:hover {
-    background: var(--paper);
-  }
+  transition: opacity 0.24s 0.04s;
 }
 .flow {
   list-style: none;
@@ -2061,6 +2063,11 @@ footer a:active {
   }
   .lab-foot {
     font-size: 0.82rem;
+  }
+}
+@container (max-width:385px) {
+  .deal-info span {
+    min-height: 2lh;
   }
 }
 @container (max-width:330px) {
