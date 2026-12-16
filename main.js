@@ -36,38 +36,52 @@ function glide(bubble, from, to) {
   if (distance < 18) {
     return [
       bubble.animate(
-        [{ ...pillFrame(from), scale: from.scale }, { ...pillFrame(to), scale: 1 }],
+        [
+          { ...pillFrame(from), scale: from.scale },
+          { ...pillFrame(to), scale: 1 },
+        ],
         { duration: 180, easing: 'ease-out' },
       ),
     ];
   }
 
+  // Vary each gesture once. No frame-to-frame noise or random target offsets.
+  const tempo = 0.95 + Math.random() * 0.1;
+  const weight = 0.86 + Math.random() * 0.28;
   const strength = Math.min(1, distance / (vertical ? 50 : 80));
-  const shrink = (vertical ? 0.075 : 0.15) * strength;
-  const overshoot = Math.min(vertical ? 4 : 7, distance * 0.063);
-  const travel = vertical
-    ? Math.min(300, 235 + distance * 0.6)
-    : Math.min(355, 255 + distance * 0.47);
-  const duration = travel + (vertical ? 145 : 165);
+  const shrink = (vertical ? 0.075 : 0.15) * strength * (0.5 + weight / 2);
+  const overshoot = Math.min(vertical ? 2.1 : 3.4, distance * 0.033) * weight;
+  const travel =
+    tempo * (vertical ? Math.min(300, 235 + distance * 0.6) : Math.min(355, 255 + distance * 0.47));
+  const settle = (vertical ? 270 : 300) * tempo;
+  const duration = travel + settle;
   const fraction = overshoot / distance;
+  // Match acceleration on both sides of the turn, even for long jumps.
+  const turn = (1 - 0.28) * (travel / settle) * Math.sqrt(fraction);
   const end = pillFrame(to);
   const peak = {
     ...end,
     translate: `${to.x + dx * fraction}px ${to.y + dy * fraction}px`,
     offset: travel / duration,
-    easing: 'ease-in-out',
+    easing: `cubic-bezier(${turn},0,.42,1)`,
   };
   const move = bubble.animate(
     [{ ...pillFrame(from), easing: 'cubic-bezier(.33,0,.28,1)' }, peak, end],
     { duration },
   );
+  // Let the shape finish opening during the return.
+  const resizeTime = travel + settle * 0.38;
   const resize = bubble.animate(
     [
       { scale: from.scale, easing: 'ease-in-out' },
-      { scale: 1 - shrink, offset: 0.38, easing: 'cubic-bezier(.32,0,.26,1)' },
+      {
+        scale: 1 - shrink,
+        offset: (travel * 0.38) / resizeTime,
+        easing: 'cubic-bezier(.32,0,.26,1)',
+      },
       { scale: 1 },
     ],
-    { duration: travel },
+    { duration: resizeTime },
   );
   return [move, resize];
 }
