@@ -65,16 +65,20 @@ function movingPill(group, selection) {
     const startX = from.left - parent.left,
       startY = from.top - parent.top;
     if (vertical) {
-      // Move the entire highlight, with a slight stretch in the direction of travel.
+      // Keep the centre on its vertical path, even when a click interrupts the slide.
       const delta = startY + from.height / 2 - (top + h / 2);
-      const stretch = Math.min(0.17, Math.abs(delta) / h * 0.12);
+      const distance = Math.min(1, Math.abs(delta) / h);
       const frameAt = (t) => {
-        const scale = 1 + (from.height / h - 1) * (1 - t) ** 2 + stretch * 4 * t * (1 - t) ** 1.5;
-        return { transform: `translateY(${delta * (1 - t)}px) scaleY(${scale})` };
+        const dip = Math.sin(Math.PI * t) ** 2;
+        const scale = (start, amount) =>
+          1 + (start - 1) * (1 - t) * (1 - dip) - amount * distance * dip;
+        const x = scale(from.width / w, 0.1);
+        const y = scale(from.height / h, 0.075);
+        return { transform: `translateY(${delta * (1 - t)}px) scale(${x}, ${y})` };
       };
-      flight = bubble.animate(Array.from({ length: 9 }, (_, i) => frameAt(i / 8)), {
-        duration: Math.min(420, 300 + Math.abs(delta) * 1.2),
-        easing: 'cubic-bezier(.32,0,.2,1)',
+      flight = bubble.animate(Array.from({ length: 17 }, (_, i) => frameAt(i / 16)), {
+        duration: Math.min(440, 330 + Math.abs(delta) * 1.1),
+        easing: 'cubic-bezier(.33,.05,.2,1)',
       });
       return;
     }

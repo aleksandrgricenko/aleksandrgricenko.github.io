@@ -422,17 +422,28 @@ h2 {
   counter-increment: step;
 }
 .steps h3 {
+  position: relative;
   justify-content: flex-start;
-  align-items: baseline;
-  gap: 0;
+  padding-left: var(--number-width);
   text-wrap: balance;
 }
 .steps h3::before {
-  content: counter(step, decimal-leading-zero);
-  flex: 0 0 var(--number-width);
-  color: var(--blue);
-  font-size: 0.84em;
+  content: counter(step);
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  width: 1.82em;
+  height: 1.82em;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+  color: var(--ink);
+  font-size: 0.67em;
   font-weight: 550;
+  line-height: 1;
+  letter-spacing: 0;
   font-variant-numeric: tabular-nums;
   transition: color 0.3s;
 }
