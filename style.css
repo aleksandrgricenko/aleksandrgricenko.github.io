@@ -1676,9 +1676,8 @@ footer a:active {
 }
 .lane {
   background: var(--reply);
-  border-radius: 14px;
+  border-radius: 17px;
   padding: 8px;
-  min-height: 147px;
   display: flex;
   flex-direction: column;
   gap: 8px;
@@ -1809,13 +1808,14 @@ footer a:active {
     background-color 0.34s;
 }
 .manager .glider {
+  min-width: 100%;
   background: transparent;
 }
 .manager .glider::before {
   content: '';
   position: absolute;
-  inset: 3px 4px;
-  border-radius: 11px;
+  inset: 4px;
+  border-radius: 10px;
   background: #dce2ea;
 }
 [data-theme='dark'] .manager .glider::before {
@@ -2038,10 +2038,9 @@ footer a:active {
     padding: 14px 9px 0;
   }
   .lane {
-    border-radius: 10px;
+    border-radius: 12px;
     padding: 5px;
-    gap: 6px;
-    min-height: 120px;
+    gap: 5px;
   }
   .lane strong {
     font-size: 0.79rem;

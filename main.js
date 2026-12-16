@@ -152,11 +152,22 @@ function createGlider(group, { continuous = false } = {}) {
     target = next;
     group.classList.toggle('tracking', !!next);
     if (!next) return;
+    // offsetWidth and offsetLeft round independently. Keep the fractional
+    // center, but ignore the temporary scale of a pressed button or opening menu.
+    const box = group.getBoundingClientRect();
+    if (!box.width || !box.height) return;
+    const item = next.getBoundingClientRect();
+    const parentStyle = getComputedStyle(group);
+    const itemStyle = getComputedStyle(next);
+    const width = parseFloat(itemStyle.width);
+    const height = parseFloat(itemStyle.height);
+    const centerX = (item.left - box.left + item.width / 2) * parseFloat(parentStyle.width) / box.width;
+    const centerY = (item.top - box.top + item.height / 2) * parseFloat(parentStyle.height) / box.height;
     const to = {
-      x: next.offsetLeft,
-      y: next.offsetTop,
-      width: next.offsetWidth,
-      height: next.offsetHeight,
+      x: centerX - width / 2 + group.scrollLeft - group.clientLeft,
+      y: centerY - height / 2 + group.scrollTop - group.clientTop,
+      width,
+      height,
     };
     Object.assign(bubble.style, pillFrame(to));
     if (!animate) return;
