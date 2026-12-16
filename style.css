@@ -395,8 +395,8 @@ h2 {
     linear-gradient(currentColor 0 0) center/100% 2px no-repeat,
     linear-gradient(currentColor 0 0) center/2px 100% no-repeat;
   transition:
-    transform 0.55s var(--settle),
-    background-size 0.38s var(--unfold);
+    transform 0.34s var(--settle),
+    background-size 0.24s var(--unfold);
 }
 .service-title[aria-expanded='true']::after {
   transform: rotate(180deg);
@@ -792,8 +792,8 @@ footer a:active {
   opacity: 0;
   /* Both rows share the same timing so their heights change together. */
   transition:
-    grid-template-rows 0.54s var(--unfold),
-    opacity 0.18s;
+    grid-template-rows 0.32s var(--unfold),
+    opacity 0.12s;
   overflow-anchor: none;
 }
 .answer > div {
@@ -803,19 +803,19 @@ footer a:active {
 .answer:not([inert]) {
   grid-template-rows: 1fr;
   opacity: 1;
-  transition-duration: 0.54s, 0.34s;
-  transition-delay: 0s, 0.09s;
+  transition-duration: 0.32s, 0.22s;
+  transition-delay: 0s, 0.04s;
 }
 .answer p {
   transform: translate(5px, -7px);
   transition:
-    transform 0.24s var(--ease),
+    transform 0.15s var(--ease),
     color 0.3s;
 }
 .answer:not([inert]) p {
   transform: none;
   transition:
-    transform 0.52s 0.08s var(--settle),
+    transform 0.3s 0.04s var(--settle),
     color 0.3s;
 }
 #services {
