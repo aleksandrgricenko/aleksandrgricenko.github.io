@@ -408,7 +408,7 @@ h2 {
     linear-gradient(currentColor 0 0) center/100% 2px no-repeat,
     linear-gradient(currentColor 0 0) center/2px 100% no-repeat;
   transition:
-    transform 0.39s var(--settle),
+    transform 0.32s var(--unfold),
     background-size 0.24s var(--unfold);
 }
 .service-title[aria-expanded='true']::after {
@@ -791,7 +791,7 @@ footer a:active {
 }
 .service-title span {
   transform-origin: left;
-  transition: transform 0.48s var(--settle);
+  transition: transform 0.32s var(--ease);
 }
 .service-title[aria-expanded='true'] {
   cursor: default;
@@ -825,19 +825,6 @@ footer a:active {
   opacity: 1;
   transition-duration: 0.32s, 0.22s;
   transition-delay: 0s, 0.04s;
-}
-.answer p {
-  transform-origin: top left;
-  transform: translate(4px, -6px) scale(0.993, 0.967);
-  transition:
-    transform 0.15s var(--ease),
-    color 0.3s;
-}
-.answer:not([inert]) p {
-  transform: none;
-  transition:
-    transform 0.3s 0.04s var(--settle),
-    color 0.3s;
 }
 #services {
   overflow-anchor: none;
