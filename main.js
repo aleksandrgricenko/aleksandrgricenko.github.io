@@ -114,16 +114,74 @@ function pillFrame({ x, y, width, height }) {
   return { translate: `${x}px ${y}px`, width: width + 'px', height: height + 'px' };
 }
 
-function createGlider(group) {
+// A hover can cross several rows before a single tab animation would finish.
+// Keep position and velocity between targets instead of restarting the easing.
+function rowFollower(bubble) {
+  let y = 0, goal = 0, velocity = 0, stretch = 0;
+  let frame = 0, lastFrame = 0, lastChange = 0, rate = 24;
+  function update(now) {
+    const elapsed = Math.min(50, Math.max(0, now - lastFrame));
+    lastFrame = now;
+    // Small integration steps keep the response stable across refresh rates.
+    const steps = Math.ceil(elapsed / 2);
+    for (let i = 0; i < steps; i++) {
+      const dt = elapsed / steps / 1000;
+      velocity += ((goal - y) * rate - 1.5 * velocity) * rate * dt;
+      y += velocity * dt;
+    }
+    const extension = Math.min(1, Math.abs(velocity) / (rate * 18));
+    stretch += (extension - stretch) * (1 - Math.exp(-elapsed / 42));
+    if (Math.abs(y - goal) < 0.03 && Math.abs(velocity) < 1 && stretch < 0.005) {
+      y = goal;
+      velocity = stretch = frame = 0;
+    } else {
+      frame = requestAnimationFrame(update);
+    }
+    bubble.style.translate = '0px ' + y + 'px';
+    bubble.style.transform = stretch ? `scale(${1 - stretch * 0.035}, ${1 + stretch * 0.12})` : '';
+  }
+  return (top, instant) => {
+    const now = performance.now();
+    if (instant) {
+      cancelAnimationFrame(frame);
+      frame = velocity = stretch = 0;
+      goal = y = top;
+      lastChange = now;
+      bubble.style.transform = '';
+      return;
+    }
+    const rows = Math.max(1, Math.abs(top - goal) / bubble.offsetHeight);
+    const msPerRow = (now - lastChange) / rows;
+    const speed = Math.max(0, 1 - msPerRow / 190);
+    rate = 24 + 166 * speed * speed;
+    lastChange = now;
+    goal = top;
+    if (!frame) {
+      lastFrame = now;
+      frame = requestAnimationFrame(update);
+    }
+  };
+}
+
+function createGlider(group, follower) {
   const bubble = document.createElement('span');
   bubble.className = 'glider';
   bubble.setAttribute('aria-hidden', 'true');
   group.prepend(bubble);
+  const follow = follower?.(bubble);
   let target;
   let animations = [];
   return function move(next, instant = false) {
     if (next === target && !instant) return;
     const animate = next && !instant && !reduced.matches && bubble.animate;
+    if (follow) {
+      const snap = !target || !animate;
+      follow(next?.offsetTop ?? 0, snap);
+      if (!snap) {
+        target = next;
+        return;
+      }
+    }
     // Sample the current position before interrupting an earlier click.
     let from;
     if (target && animate) {
@@ -621,7 +679,7 @@ function setupShowcase() {
   const board = find('.board');
   const lanes = buttons('.lane');
   const manager = find('.manager');
-  const highlight = createGlider(manager);
+  const highlight = createGlider(manager, rowFollower);
   const toggle = find('.manager-toggle');
   const value = find('#manager-value');
   const options = find('#manager-options');
