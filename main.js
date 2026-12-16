@@ -26,6 +26,7 @@ document.addEventListener('keydown', (e) => {
 
 // Indicators follow selection state only. Focus uses the standard focus ring.
 function movingPill(group, selection) {
+  const vertical = group.classList.contains('scenarios');
   const bubble = document.createElement('span');
   bubble.className = 'glider';
   bubble.setAttribute('aria-hidden', 'true');
@@ -63,6 +64,20 @@ function movingPill(group, selection) {
     }
     const startX = from.left - parent.left,
       startY = from.top - parent.top;
+    if (vertical) {
+      // Move the entire highlight, with a slight stretch in the direction of travel.
+      const delta = startY + from.height / 2 - (top + h / 2);
+      const stretch = Math.min(0.17, Math.abs(delta) / h * 0.12);
+      const frameAt = (t) => {
+        const scale = 1 + (from.height / h - 1) * (1 - t) ** 2 + stretch * 4 * t * (1 - t) ** 1.5;
+        return { transform: `translateY(${delta * (1 - t)}px) scaleY(${scale})` };
+      };
+      flight = bubble.animate(Array.from({ length: 9 }, (_, i) => frameAt(i / 8)), {
+        duration: Math.min(420, 300 + Math.abs(delta) * 1.2),
+        easing: 'cubic-bezier(.32,0,.2,1)',
+      });
+      return;
+    }
     const midWidth = Math.min(from.width, w) * 0.72,
       midHeight = h * 0.79;
     const midX = (startX + from.width / 2 + left + w / 2) / 2 - midWidth / 2;
@@ -93,7 +108,9 @@ function movingPill(group, selection) {
   }).observe(group, { childList: true });
   sync(true);
 }
-movingPill(document.querySelector('.filters'), 'button[aria-pressed="true"]');
+for (const group of document.querySelectorAll('.filters, .scenarios')) {
+  movingPill(group, 'button[aria-pressed="true"]');
+}
 movingPill(nav, 'a[aria-current="location"]');
 
 // Build the section index from menu anchors, without a hardcoded list of IDs.
@@ -324,8 +341,7 @@ function setupDemo() {
     },
   ];
   const demo = document.querySelector('.demo');
-  const scenarios = document.querySelector('.scenarios');
-  const choices = scenarios.querySelectorAll('button');
+  const choices = document.querySelectorAll('.scenarios button');
   const chat = demo.querySelector('.dialogue');
   const status = demo.querySelector('.outcome span');
   const playback = demo.querySelector('.playback');
@@ -412,7 +428,6 @@ function setupDemo() {
   choices.forEach((choice, i) => {
     choice.onclick = () => {
       if (example === examples[i]) return;
-      scenarios.style.setProperty('--choice', i);
       choices.forEach((b) => b.setAttribute('aria-pressed', String(b === choice)));
       start(examples[i]);
     };
