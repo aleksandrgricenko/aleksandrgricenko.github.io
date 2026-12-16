@@ -322,28 +322,17 @@ services.forEach((button) =>
     });
   }),
 );
-// Leave the first row to native loading. Fetch later previews as they approach
-// the viewport, including after filtering or jumping directly to the gallery.
-function loadPreview(img) {
-  img.src = img.dataset.src;
-  img.removeAttribute('data-src');
+
+// Give the portrait and fonts the first request window. Then let the browser
+// look ahead with native lazy loading, without running a callback per card.
+function preparePreviews() {
+  for (const img of document.querySelectorAll('.image img[data-src]')) {
+    img.src = img.dataset.src;
+    img.removeAttribute('data-src');
+  }
 }
-const previews = document.querySelectorAll('.image img[data-src]');
-if ('IntersectionObserver' in window) {
-  const loader = new IntersectionObserver(
-    (entries) => {
-      for (const { target, isIntersecting } of entries) {
-        if (!isIntersecting) continue;
-        loader.unobserve(target);
-        loadPreview(target);
-      }
-    },
-    { rootMargin: '360px 0px' },
-  );
-  for (const img of previews) loader.observe(img);
-} else {
-  for (const img of previews) loadPreview(img);
-}
+if (document.readyState === 'complete') preparePreviews();
+else window.addEventListener('load', preparePreviews, { once: true });
 
 const tabs = document.querySelectorAll('[data-filter]'),
   cards = document.querySelectorAll('.project');
@@ -410,23 +399,6 @@ document.querySelectorAll('.copy').forEach((copy) => {
     }, 1750);
   };
 });
-if (!reduced.matches && 'IntersectionObserver' in window) {
-  const observer = new IntersectionObserver(
-    (entries) => {
-      entries.forEach(({ target, isIntersecting }) => {
-        if (!isIntersecting) return;
-        target.classList.add('appear');
-        observer.unobserve(target);
-      });
-    },
-    { rootMargin: '0px 0px 32px' },
-  );
-  document
-    .querySelectorAll(
-      '.project, .info > h2, .service, .agent-intro, .demo, .agent > .primary, .steps li, .contact > div',
-    )
-    .forEach((node) => observer.observe(node));
-}
 
 // The demo runs entirely in the browser. A single timer drives the visible conversation.
 function setupDemo() {
