@@ -186,7 +186,7 @@ function movingPill(group, selection) {
     attributeFilter: ['aria-pressed', 'aria-current'],
   });
 }
-for (const group of document.querySelectorAll('.filters, .scenarios')) {
+for (const group of document.querySelectorAll('.segments, .scenarios')) {
   movingPill(group, 'button[aria-pressed="true"]');
 }
 movingPill(nav, 'a[aria-current="location"]');
@@ -549,3 +549,310 @@ function setupDemo() {
   }
 }
 setupDemo();
+
+// Interactive examples share only local, in-memory sample data.
+function setupShowcase() {
+  const root = document.querySelector('.showcase');
+  const find = (selector) => root.querySelector(selector);
+  const buttons = (selector) => [...root.querySelectorAll(selector)];
+  const switcher = find('.demo-switch');
+  const modes = buttons('.demo-switch button');
+  const stage = find('.demo-stage');
+  const currency = new Intl.NumberFormat('ru-RU');
+  const money = (amount) => currency.format(amount * 1000) + ' ₽';
+  const mark = (items, selected) => {
+    for (const item of items) item.setAttribute('aria-pressed', String(item === selected));
+  };
+  const reveal = (el) => {
+    if (!reduced.matches && el.animate) {
+      el.animate(
+        [
+          { opacity: 0, transform: 'translateY(6px)' },
+          { opacity: 1, transform: 'none' },
+        ],
+        { duration: 320, easing: 'cubic-bezier(.24,.75,.28,1)' },
+      );
+    }
+  };
+  let active = find('#bot-panel');
+  const heights = new WeakMap();
+  function fit(el, before) {
+    heights.get(el)?.cancel();
+    const after = el.offsetHeight;
+    if (reduced.matches || !el.animate || before === after) return;
+    heights.set(
+      el,
+      el.animate([{ height: before + 'px' }, { height: after + 'px' }], {
+        duration: 360,
+        easing: 'cubic-bezier(.32,0,.24,1)',
+      }),
+    );
+  }
+  function show(id, jump = false) {
+    const panel = document.getElementById(id);
+    if (panel === active) return;
+    const choice = modes.find((button) => button.getAttribute('aria-controls') === id);
+    mark(modes, choice);
+    const oldHeight = stage.getBoundingClientRect().height;
+    active.hidden = true;
+    active = panel;
+    panel.hidden = false;
+    if (id === 'app-panel') showReport();
+    fit(stage, oldHeight);
+    reveal(panel);
+    if (jump) {
+      choice.focus({ preventScroll: true });
+      if (switcher.getBoundingClientRect().top < header.offsetHeight) switcher.scrollIntoView();
+    }
+  }
+  for (const button of modes) button.onclick = () => show(button.getAttribute('aria-controls'));
+  for (const link of buttons('[data-open]'))
+    link.onclick = () => {
+      if (link.dataset.open === 'app-panel') {
+        month = 2;
+        week = 3;
+      }
+      show(link.dataset.open, true);
+    };
+
+  const board = find('.board');
+  const lanes = buttons('.lane');
+  const manager = find('.assignment select');
+  const next = find('.next-deal');
+  const info = find('.deal-info');
+  const stages = ['Заявки', 'Расчёт', 'Заказы'];
+  let deals = [],
+    selected;
+  function addDeal(client, product, amount, step, owner) {
+    const card = document.createElement('button');
+    card.className = 'deal';
+    card.innerHTML = '<b></b><span></span><em></em>';
+    card.children[0].textContent = product;
+    card.children[1].textContent = client;
+    card.children[2].textContent = money(amount);
+    const deal = { client, product, amount, step, owner, card };
+    deals.push(deal);
+    card.onclick = () => selectDeal(deal);
+    lanes[step].append(card);
+    return deal;
+  }
+  function selectDeal(deal) {
+    selected = deal;
+    for (const item of deals) {
+      const { card, step, product, client, amount } = item;
+      card.setAttribute('aria-pressed', String(item === deal));
+      card.setAttribute('aria-label', [client, product, money(amount), stages[step]].join(', '));
+    }
+    manager.selectedIndex = deal.owner;
+    const task = ['Уточнить размеры', 'Отправить расчёт', 'Передать в производство'][deal.step];
+    info.innerHTML = '<b></b><span></span>';
+    info.firstChild.textContent = deal.client + ' · ' + deal.product;
+    info.lastChild.textContent = deal.owner
+      ? manager.value + ' · ' + task
+      : 'Назначьте менеджера · ' + task;
+    next.textContent = ['В расчёт', 'В заказы', 'В заявки'][deal.step];
+    const orders = deals.filter((d) => d.step === 2);
+    find('.order-total').textContent =
+      'Заказы: ' + orders.length + ' · ' + money(orders.reduce((n, d) => n + d.amount, 0));
+  }
+  function moveDeal(deal, step, drop) {
+    const height = board.offsetHeight;
+    const positions = deals.map((item) =>
+      item === deal && drop ? drop : item.card.getBoundingClientRect(),
+    );
+    for (const item of deals) item.motion?.cancel();
+    const focused = deal.card === document.activeElement;
+    if (deal.step !== step) lanes[step].append(deal.card);
+    deal.step = step;
+    selectDeal(deal);
+    fit(board, height);
+    if (focused) deal.card.focus({ preventScroll: true });
+    if (reduced.matches || !board.animate) return;
+    const ends = deals.map((item) => item.card.getBoundingClientRect());
+    deals.forEach((item, i) => {
+      const dx = positions[i].x - ends[i].x,
+        dy = positions[i].y - ends[i].y;
+      if (dx || dy)
+        item.motion = item.card.animate(
+          [{ transform: `translate(${dx}px,${dy}px)` }, { transform: 'none' }],
+          {
+            duration: 420,
+            easing: 'cubic-bezier(.25,1.12,.35,1)',
+          },
+        );
+    });
+  }
+  next.onclick = () => moveDeal(selected, (selected.step + 1) % 3);
+  manager.onchange = () => {
+    selected.owner = manager.selectedIndex;
+    selectDeal(selected);
+  };
+
+  // Pointer capture keeps a drag continuous across the gaps between lanes.
+  let drag;
+  board.onpointerdown = (e) => {
+    const deal = deals.find((item) => item.card.contains(e.target));
+    if (!deal || !e.isPrimary || e.button !== 0) return;
+    const card = deal.card;
+    card.setPointerCapture(e.pointerId);
+    drag = { deal, x: e.clientX, y: e.clientY, id: e.pointerId };
+  };
+  board.onpointermove = (e) => {
+    if (!drag || drag.id !== e.pointerId) return;
+    const dx = e.clientX - drag.x,
+      dy = e.clientY - drag.y;
+    if (!drag.moving && Math.hypot(dx, dy) < 6) return;
+    drag.moving = true;
+    const { card } = drag.deal;
+    card.classList.add('dragging');
+    card.style.translate = dx + 'px ' + dy + 'px';
+    drag.lane = document.elementFromPoint(e.clientX, e.clientY)?.closest('.lane');
+    for (const lane of lanes) lane.classList.toggle('over', drag.lane === lane);
+  };
+  function endDrag(e) {
+    if (!drag || e.pointerId !== drag.id) return;
+    const { deal, moving, lane } = drag;
+    drag = null;
+    if (!moving) return;
+    const drop = deal.card.getBoundingClientRect();
+    deal.card.classList.remove('dragging');
+    deal.card.style.translate = '';
+    for (const item of lanes) item.classList.remove('over');
+    const step = e.type === 'pointerup' && lanes.includes(lane) ? lanes.indexOf(lane) : deal.step;
+    moveDeal(deal, step, drop);
+  }
+  board.onpointerup = board.onpointercancel = board.onlostpointercapture = endDrag;
+
+  const steps = buttons('.flow li');
+  const run = find('.run-flow');
+  const status = find('.flow-status');
+  let lead, timer, progress;
+  function setProgress(n) {
+    progress = n;
+    steps.forEach((item, i) => {
+      item.classList.toggle('done', i < n);
+      item.classList.toggle('running', i === n && n >= 0);
+    });
+    const done = n === steps.length;
+    run.disabled = n >= 0 && !done;
+    run.textContent = done ? 'Открыть CRM' : n < 0 ? 'Отправить заявку' : 'Выполняется…';
+    status.textContent = done ? 'Готово' : n < 0 ? 'Демо' : n + 1 + ' из ' + steps.length;
+  }
+  function resetFlow() {
+    clearTimeout(timer);
+    setProgress(-1);
+  }
+  function advance(n) {
+    if (n === 2 && !lead) {
+      lead = addDeal('Олег', 'Гардероб', 120, 0, 0);
+      selectDeal(lead);
+    }
+    if (n === 3) {
+      if (!lead.owner) lead.owner = 1;
+      if (selected === lead) selectDeal(lead);
+    }
+    setProgress(n);
+    if (n === steps.length) return;
+    if (reduced.matches) advance(n + 1);
+    else timer = setTimeout(() => advance(n + 1), 740);
+  }
+  run.onclick = () => {
+    if (progress === steps.length) {
+      selectDeal(lead);
+      show('crm-panel', true);
+    } else advance(0);
+  };
+  find('.reset-flow').onclick = () => {
+    resetFlow();
+    if (lead) {
+      lead.card.remove();
+      deals = deals.filter((item) => item !== lead);
+      if (selected === lead) selectDeal(deals[0]);
+      else selectDeal(selected);
+      lead = null;
+    }
+  };
+  function resetCRM() {
+    resetFlow();
+    lead = null;
+    deals.forEach((item) => item.card.remove());
+    deals = [];
+    const first = addDeal('Анна', 'Шкаф', 84, 0, 0);
+    addDeal('Иван', 'Стол', 46, 1, 2);
+    addDeal('Вера', 'Кухня', 210, 2, 3);
+    selectDeal(first);
+  }
+  find('.reset-crm').onclick = resetCRM;
+
+  const periods = buttons('.months button');
+  const chart = find('.chart');
+  const list = find('.order-lines');
+  const revenue = find('.revenue');
+  const ranges = ['1–7', '8–14', '15–21', '22–31'];
+  const names = ['октябрь', 'ноябрь', 'декабрь'];
+  const products = ['Шкаф', 'Тумба', 'Кухня', 'Стол', 'Стеллаж', 'Комод', 'Кресло', 'Диван'];
+  const history = [
+    [[62, 37], [165], [74, 58], [30, 95]],
+    [[118], [36, 44], [92, 76], [170, 54]],
+    [[47, 59], [156], [41, 27], []],
+  ];
+  let month = 2,
+    week = 3;
+  const bars = ranges.map((_, i) => {
+    const bar = document.createElement('button');
+    bar.innerHTML = '<b></b><i></i><span></span>';
+    bar.onclick = () => {
+      week = i;
+      showReport();
+    };
+    chart.append(bar);
+    return bar;
+  });
+  function showReport() {
+    const weeks = history[month].map((values, i) =>
+      values.map((amount, j) => ({
+        product: products[(i * 2 + j + month) % products.length],
+        amount,
+      })),
+    );
+    if (month === 2) weeks[3] = deals.filter((d) => d.step === 2);
+    const totals = weeks.map((orders) => orders.reduce((sum, d) => sum + d.amount, 0));
+    const max = Math.max(...totals);
+    mark(periods, periods[month]);
+    mark(bars, bars[week]);
+    revenue.innerHTML = '<b></b><span></span>';
+    revenue.firstChild.textContent = money(totals.reduce((a, b) => a + b, 0));
+    revenue.lastChild.textContent = 'За ' + names[month] + ' · график в тыс. ₽';
+    bars.forEach((bar, i) => {
+      const range = month === 1 && i === 3 ? '22–30' : ranges[i];
+      bar.firstChild.textContent = totals[i];
+      bar.lastChild.textContent = range;
+      bar.children[1].style.height = (totals[i] / max) * 106 + 'px';
+      bar.setAttribute('aria-label', range + ' · ' + money(totals[i]));
+    });
+    const previousHeight = list.offsetHeight;
+    list.replaceChildren();
+    for (const order of weeks[week]) {
+      const line = document.createElement('div');
+      line.innerHTML = '<span></span><b></b>';
+      line.firstChild.textContent = order.client
+        ? order.client + ' · ' + order.product
+        : order.product;
+      line.lastChild.textContent = money(order.amount);
+      list.append(line);
+    }
+    if (!weeks[week].length) list.textContent = 'За эти дни заказов нет';
+    if (previousHeight) fit(list, previousHeight);
+    reveal(list);
+  }
+  periods.forEach(
+    (button, i) =>
+      (button.onclick = () => {
+        month = i;
+        showReport();
+      }),
+  );
+  resetCRM();
+  switcher.hidden = false;
+}
+setupShowcase();

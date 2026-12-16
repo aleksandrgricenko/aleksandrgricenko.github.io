@@ -4,11 +4,11 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <title>Александр — fullstack-разработчик · Сайты и AI-агенты</title>
-    <link rel="stylesheet" href="style.css?v=16" />
+    <link rel="stylesheet" href="style.css?v=17" />
     <link rel="preload" href="cyrillic.woff2?v=2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="latin.woff2?v=2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="avatar.webp" as="image" fetchpriority="high" />
-    <script defer src="main.js?v=15"></script>
+    <script defer src="main.js?v=16"></script>
     <meta
       name="description"
       content="Александр, fullstack-разработчик. Сайты, веб-приложения, боты и автоматизация работы с заявками. Десять демонстрационных проектов."
@@ -144,7 +144,7 @@
       <section id="works">
         <div class="section-head">
           <h2>Проекты<span class="count" aria-live="polite">10</span></h2>
-          <div class="filters" role="group" aria-label="Фильтр проектов">
+          <div class="filters segments" role="group" aria-label="Фильтр проектов">
             <button data-filter="all" aria-pressed="true">Все</button>
             <button data-filter="site" aria-pressed="false">Сайты</button>
             <button data-filter="ai" aria-pressed="false">AI и автоматизация</button>
@@ -462,94 +462,188 @@
           </div>
         </div>
       </section>
-      <section class="info agent" id="agent" aria-labelledby="agent-title">
-        <div class="agent-intro">
-          <h2 id="agent-title"><span>AI-агент</span> в деле</h2>
-          <p>
-            Агент сразу отвечает клиенту, уточняет детали заявки и сообщает, кто и когда с ним
-            свяжется.
-          </p>
-          <p class="evidence">
-            <a
-              href="https://hbr.org/2011/03/the-short-life-of-online-sales-leads"
-              target="_blank"
-              rel="noopener noreferrer"
-              >Анализ 1,25&nbsp;млн заявок</a
-            >
-            показал, что при отклике в первый час компаниям чаще удавалось обсудить задачу
-            с клиентом, чем при отклике через сутки.
-          </p>
-          <div class="scenarios" role="group" aria-label="Примеры работы агента">
-            <button aria-pressed="true">
-              <svg viewBox="0 0 24 24" aria-hidden="true">
-                <rect x="3" y="5" width="18" height="16" rx="4" />
-                <path d="M7.5 3v4m9-4v4M3 10h18m-12 5.3 2 2 4-4" />
-              </svg>
-              <span>Запись на&nbsp;услугу</span>
-            </button>
-            <button aria-pressed="false">
-              <svg viewBox="0 0 24 24" aria-hidden="true">
-                <path
-                  d="M6 7h12q1.8 0 2 2l1 9q.3 3-3 3H6q-3.3 0-3-3l1-9q.2-2 2-2Zm2 3V7a4 4 0 0 1 8 0v3"
-                />
-              </svg>
-              <span>Подбор товара</span>
-            </button>
-            <button aria-pressed="false">
-              <svg viewBox="0 0 24 24" aria-hidden="true">
-                <path
-                  d="M8 4.5H7a3 3 0 0 0-3 3v11a3 3 0 0 0 3 3h10a3 3 0 0 0 3-3v-11a3 3 0 0 0-3-3h-1"
-                />
-                <rect x="8" y="2.5" width="8" height="4" rx="1.5" />
-                <path d="M8.5 11.5h7m-7 5h4" />
-              </svg>
-              <span>Заявка в&nbsp;CRM</span>
-            </button>
-          </div>
+      <section class="info showcase" id="agent" aria-label="Демонстрации">
+        <div class="demo-switch segments" role="group" aria-label="Выбрать демонстрацию" hidden>
+          <button aria-pressed="true" aria-controls="bot-panel">AI-агент</button>
+          <button aria-pressed="false" aria-controls="crm-panel">CRM</button>
+          <button aria-pressed="false" aria-controls="auto-panel">Автоматизация</button>
+          <button aria-pressed="false" aria-controls="app-panel">Веб-приложение</button>
         </div>
-        <div class="demo" role="group" aria-label="Демонстрация диалога">
-          <div class="demo-head">
-            <svg
-              class="agent-mark"
-              viewBox="0 0 40 40"
-              fill="none"
-              stroke="white"
-              stroke-width="2.5"
-              stroke-linecap="round"
-              aria-hidden="true"
-            >
-              <path d="M10 18v4" />
-              <path d="M15 14v12" />
-              <path d="M20 10v20" />
-              <path d="M25 15v10" />
-              <path d="M30 18v4" />
-            </svg>
-            <div>
-              <h3>Фотостудия</h3>
-              <span>Пример диалога</span>
+        <div class="demo-stage">
+          <div id="bot-panel" class="agent" role="group" aria-labelledby="agent-title">
+            <div class="agent-intro">
+              <h2 id="agent-title"><span>AI-агент</span> в деле</h2>
+              <p>
+                Агент сразу отвечает клиенту, уточняет детали заявки и сообщает, кто и когда с ним
+                свяжется.
+              </p>
+              <p class="evidence">
+                <a
+                  href="https://hbr.org/2011/03/the-short-life-of-online-sales-leads"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  >Анализ 1,25&nbsp;млн заявок</a
+                >
+                показал, что при отклике в первый час компаниям чаще удавалось обсудить задачу
+                с клиентом, чем при отклике через сутки.
+              </p>
+              <div class="scenarios" role="group" aria-label="Примеры работы агента">
+                <button aria-pressed="true">
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <rect x="3" y="5" width="18" height="16" rx="4" />
+                    <path d="M7.5 3v4m9-4v4M3 10h18m-12 5.3 2 2 4-4" />
+                  </svg>
+                  <span>Запись на&nbsp;услугу</span>
+                </button>
+                <button aria-pressed="false">
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path
+                      d="M6 7h12q1.8 0 2 2l1 9q.3 3-3 3H6q-3.3 0-3-3l1-9q.2-2 2-2Zm2 3V7a4 4 0 0 1 8 0v3"
+                    />
+                  </svg>
+                  <span>Подбор товара</span>
+                </button>
+                <button aria-pressed="false">
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path
+                      d="M8 4.5H7a3 3 0 0 0-3 3v11a3 3 0 0 0 3 3h10a3 3 0 0 0 3-3v-11a3 3 0 0 0-3-3h-1"
+                    />
+                    <rect x="8" y="2.5" width="8" height="4" rx="1.5" />
+                    <path d="M8.5 11.5h7m-7 5h4" />
+                  </svg>
+                  <span>Заявка в&nbsp;CRM</span>
+                </button>
+              </div>
             </div>
-            <button class="playback" aria-label="Пауза" title="Пауза">
-              <svg viewBox="0 0 24 24" aria-hidden="true">
-                <path class="pause" d="M8.5 6v12m7-12v12" stroke-width="3.5" />
-                <path class="play" d="M7 5v14l11-7Z" fill="currentColor" />
-              </svg>
-            </button>
-            <button class="replay" aria-label="Повторить диалог" title="Повторить диалог">
-              <svg viewBox="0 0 24 24" aria-hidden="true">
-                <path d="M4 4v6h6M4.2 9.8A8 8 0 1 1 5 16" />
-              </svg>
-            </button>
+            <div class="demo" role="group" aria-label="Демонстрация диалога">
+              <div class="demo-head">
+                <svg
+                  class="agent-mark"
+                  viewBox="0 0 40 40"
+                  fill="none"
+                  stroke="white"
+                  stroke-width="2.5"
+                  stroke-linecap="round"
+                  aria-hidden="true"
+                >
+                  <path d="M10 18v4" />
+                  <path d="M15 14v12" />
+                  <path d="M20 10v20" />
+                  <path d="M25 15v10" />
+                  <path d="M30 18v4" />
+                </svg>
+                <div>
+                  <h3>Фотостудия</h3>
+                  <span>Пример диалога</span>
+                </div>
+                <button class="playback" aria-label="Пауза" title="Пауза">
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path class="pause" d="M8.5 6v12m7-12v12" stroke-width="3.5" />
+                    <path class="play" d="M7 5v14l11-7Z" fill="currentColor" />
+                  </svg>
+                </button>
+                <button class="replay" aria-label="Повторить диалог" title="Повторить диалог">
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M4 4v6h6M4.2 9.8A8 8 0 1 1 5 16" />
+                  </svg>
+                </button>
+              </div>
+              <div class="dialogue" role="log" aria-label="Диалог клиента и агента"></div>
+              <div class="outcome" role="status">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <circle cx="12" cy="12" r="9" />
+                  <path d="m8 12 2.7 2.7 5.4-5.4" />
+                </svg>
+                <span></span>
+              </div>
+            </div>
+            <a class="pill primary" href="#contact">Обсудить агента</a>
           </div>
-          <div class="dialogue" role="log" aria-label="Диалог клиента и агента"></div>
-          <div class="outcome" role="status">
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <circle cx="12" cy="12" r="9" />
-              <path d="m8 12 2.7 2.7 5.4-5.4" />
-            </svg>
-            <span></span>
+          <div id="crm-panel" class="agent" role="group" aria-labelledby="crm-title" hidden>
+            <div class="agent-intro">
+              <h2 id="crm-title"><span>CRM</span> в деле</h2>
+              <p>В CRM мебельной мастерской видно, кто ведёт сделку, на каком она этапе и что нужно сделать дальше.</p>
+              <p class="hint">Выберите карточку и назначьте менеджера. Чтобы сменить этап, перетащите карточку или нажмите кнопку под доской.</p>
+            </div>
+            <div class="lab crm">
+              <div class="lab-head">
+                <h3>Сделки <small>22–31 декабря</small></h3>
+                <button class="reset-crm icon-action" title="Сбросить демо CRM" aria-label="Сбросить демо CRM">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v6h6M4.2 9.8A8 8 0 1 1 5 16"/></svg>
+                </button>
+              </div>
+              <div class="board">
+                <div class="lane"><strong>Заявки</strong></div>
+                <div class="lane"><strong>Расчёт</strong></div>
+                <div class="lane"><strong>Заказы</strong></div>
+              </div>
+              <div class="deal-tools">
+                <div class="deal-info" role="status"></div>
+                <div class="assignment">
+                  <label>Менеджер
+                    <select aria-label="Менеджер сделки">
+                      <option>Не назначен</option>
+                      <option>Мария</option>
+                      <option>Артём</option>
+                      <option>Ирина</option>
+                    </select>
+                  </label>
+                  <button class="next-deal pill primary"></button>
+                </div>
+              </div>
+              <div class="lab-foot"><span class="order-total"></span><button data-open="app-panel">В отчёт →</button></div>
+            </div>
+            <a class="pill primary" href="#contact">Обсудить CRM</a>
+          </div>
+          <div id="auto-panel" class="agent" role="group" aria-labelledby="auto-title" hidden>
+            <div class="agent-intro">
+              <h2 id="auto-title"><span>Заявка</span> без&nbsp;рутины</h2>
+              <p>Клиент оставляет заявку на сайте. Система создаёт сделку, назначает ответственного и отправляет уведомления.</p>
+              <p class="hint">Запустите пример и откройте новую карточку в CRM. Заявка учебная, сообщения никуда не отправляются.</p>
+            </div>
+            <div class="lab pipeline">
+              <div class="lab-head">
+                <h3>Заявка на гардеробную</h3>
+                <button class="reset-flow icon-action" aria-label="Сбросить сценарий" title="Сбросить сценарий">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v6h6M4.2 9.8A8 8 0 1 1 5 16"/></svg>
+                </button>
+              </div>
+              <ol class="flow">
+                <li><b>Форма на сайте</b><span>Олег · бюджет 120 000 ₽</span></li>
+                <li><b>Карточка в CRM</b><span>Сделка «Гардероб»</span></li>
+                <li><b>Назначение менеджера</b><span>Мария · связаться с Олегом</span></li>
+                <li><b>Уведомление в Telegram</b><span>Мария получает детали заявки</span></li>
+                <li><b>Ответ клиенту</b><span>«Олег, перезвоним вам до 18:00»</span></li>
+              </ol>
+              <div class="lab-foot"><span class="flow-status" role="status">Демо</span><button class="run-flow pill primary">Отправить заявку</button></div>
+            </div>
+            <a class="pill primary" href="#contact">Обсудить автоматизацию</a>
+          </div>
+          <div id="app-panel" class="agent" role="group" aria-labelledby="app-title" hidden>
+            <div class="agent-intro">
+              <h2 id="app-title"><span>Кабинет</span><br>руководителя</h2>
+              <p>Владелец мастерской видит, на какую сумму команда приняла заказы за месяц и в какие дни продавала больше.</p>
+              <p class="hint">Выберите месяц и нажмите на столбец, чтобы увидеть заказы за эти дни. Сделки из колонки «Заказы» в CRM попадают в отчёт за декабрь.</p>
+            </div>
+            <div class="lab report">
+              <div class="lab-head">
+                <h3>Заказы</h3>
+                <div class="months segments" role="group" aria-label="Месяц отчёта">
+                  <button aria-pressed="false">Окт</button>
+                  <button aria-pressed="false">Ноя</button>
+                  <button aria-pressed="true">Дек</button>
+                </div>
+              </div>
+              <div class="report-body">
+                <div class="revenue" role="status"></div>
+                <div class="chart" role="group" aria-label="Сумма заказов по датам"></div>
+                <div class="order-lines"></div>
+              </div>
+              <div class="lab-foot"><span>Демо мастерской</span><button data-open="crm-panel">В CRM →</button></div>
+            </div>
+            <a class="pill primary" href="#contact">Обсудить приложение</a>
           </div>
         </div>
-        <a class="pill primary" href="#contact">Обсудить агента</a>
       </section>
       <section class="info" id="process">
         <h2>Как работаю</h2>
