@@ -591,6 +591,7 @@ function setupShowcase() {
   function show(id, jump = false) {
     const panel = document.getElementById(id);
     if (panel === active) return;
+    closeManager();
     const choice = modes.find((button) => button.getAttribute('aria-controls') === id);
     mark(modes, choice);
     const oldHeight = stage.getBoundingClientRect().height;
@@ -617,7 +618,11 @@ function setupShowcase() {
 
   const board = find('.board');
   const lanes = buttons('.lane');
-  const manager = find('.assignment select');
+  const manager = find('.manager');
+  const toggle = find('.manager-toggle');
+  const value = find('#manager-value');
+  const options = find('#manager-options');
+  const owners = buttons('#manager-options button');
   const next = find('.next-deal');
   const info = find('.deal-info');
   const stages = ['Заявки', 'Расчёт', 'Заказы'];
@@ -643,12 +648,13 @@ function setupShowcase() {
       card.setAttribute('aria-pressed', String(item === deal));
       card.setAttribute('aria-label', [client, product, money(amount), stages[step]].join(', '));
     }
-    manager.selectedIndex = deal.owner;
+    closeManager();
+    value.textContent = owners[deal.owner].textContent;
     const task = ['Уточнить размеры', 'Отправить расчёт', 'Передать в производство'][deal.step];
     info.innerHTML = '<b></b><span></span>';
     info.firstChild.textContent = deal.client + ' · ' + deal.product;
     info.lastChild.textContent = deal.owner
-      ? manager.value + ' · ' + task
+      ? value.textContent + ' · ' + task
       : 'Назначьте менеджера · ' + task;
     next.textContent = ['В расчёт', 'В заказы', 'В заявки'][deal.step];
     const orders = deals.filter((d) => d.step === 2);
@@ -683,10 +689,49 @@ function setupShowcase() {
     });
   }
   next.onclick = () => moveDeal(selected, (selected.step + 1) % 3);
-  manager.onchange = () => {
-    selected.owner = manager.selectedIndex;
-    selectDeal(selected);
+  function closeManager() {
+    if (options.inert) return;
+    toggle.setAttribute('aria-expanded', 'false');
+    options.inert = true;
+  }
+  function openManager() {
+    // Keep the rows in place during collapse. Rebuild the visible set on opening.
+    owners.forEach((button, index) => (button.hidden = index === selected.owner));
+    options.inert = false;
+    toggle.setAttribute('aria-expanded', 'true');
+  }
+  toggle.onclick = () => (options.inert ? openManager() : closeManager());
+  owners.forEach((button, index) => {
+    button.onclick = () => {
+      selected.owner = index;
+      toggle.focus({ preventScroll: true });
+      selectDeal(selected);
+      reveal(value);
+    };
+  });
+  manager.onkeydown = (event) => {
+    const key = event.key;
+    if (key === 'Escape' && !options.inert) {
+      toggle.focus({ preventScroll: true });
+      closeManager();
+      return;
+    }
+    if (!['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(key)) return;
+    event.preventDefault();
+    if (options.inert) openManager();
+    const items = owners.filter((button) => !button.hidden);
+    const index = items.indexOf(event.target);
+    const last = items.length - 1;
+    let target = key === 'ArrowUp' ? index - 1 : index + 1;
+    if (key === 'Home' || target > last) target = 0;
+    if (key === 'End' || target < 0) target = last;
+    items[target].focus();
   };
+  function dismissManager(event) {
+    if (!options.inert && !manager.contains(event.target)) closeManager();
+  }
+  document.addEventListener('click', dismissManager);
+  document.addEventListener('focusin', dismissManager);
 
   // Pointer capture keeps a drag continuous across the gaps between lanes.
   let drag;

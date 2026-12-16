@@ -1746,28 +1746,92 @@ footer a:active {
   font-weight: 580;
 }
 .deal-info span,
-.assignment label {
+.manager-field {
   font-size: 0.91em;
   color: var(--dim);
 }
 .assignment {
   margin-top: 20px;
+  align-items: flex-start;
 }
-.assignment label {
+.manager-field {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   gap: 8px;
-  flex-wrap: wrap;
 }
-.assignment select {
-  cursor: pointer;
+#manager-label {
+  line-height: 44px;
+}
+.manager {
+  width: 10em;
   background: var(--reply);
   color: var(--ink);
-  font: inherit;
-  border: 0;
-  padding: 10px 8px;
+  border-radius: 14px;
+}
+.manager button {
+  height: 44px;
+  text-align: left;
+  white-space: nowrap;
   border-radius: 10px;
-  max-width: 100%;
+  outline-offset: -3px;
+}
+.manager-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  padding: 0 10px 0 13px;
+}
+.manager-toggle svg {
+  transition: transform 0.44s var(--settle);
+}
+.manager-toggle[aria-expanded='true'] svg {
+  transform: rotate(180deg);
+}
+#manager-options {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    grid-template-rows 0.3s var(--unfold),
+    opacity 0.16s,
+    visibility 0s 0.3s;
+}
+#manager-options:not([inert]) {
+  grid-template-rows: 1fr;
+  opacity: 1;
+  visibility: visible;
+  transition:
+    grid-template-rows 0.36s var(--unfold),
+    opacity 0.24s 0.04s;
+}
+#manager-options > div {
+  min-height: 0;
+  overflow: clip;
+  display: flex;
+  flex-direction: column;
+}
+#manager-options button {
+  flex: none;
+  margin: 0 4px;
+  padding: 0 9px;
+  transform: translateY(-6px);
+  transition:
+    transform 0.4s var(--settle),
+    background-color 0.2s;
+}
+#manager-options > div::after {
+  content: '';
+  flex: 0 0 4px;
+}
+#manager-options:not([inert]) button {
+  transform: none;
+}
+@media (hover: hover) {
+  #manager-options button:hover {
+    background: var(--paper);
+  }
 }
 .flow {
   list-style: none;
@@ -1964,13 +2028,19 @@ footer a:active {
   .report-body {
     padding: 16px 14px;
   }
-  .assignment label {
+  .manager-field {
+    flex-direction: column;
     gap: 4px;
     font-size: 0.84rem;
   }
+  #manager-label {
+    line-height: 16px;
+  }
   .assignment {
-    align-items: end;
     gap: 6px;
+  }
+  .assignment .next-deal {
+    margin-top: 20px;
   }
   .lab .pill {
     font-size: 0.85rem;
