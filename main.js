@@ -206,7 +206,9 @@ services.forEach((button) =>
       const active = other === button;
       other.setAttribute('aria-expanded', String(active));
       other.setAttribute('aria-disabled', String(active));
-      document.getElementById(other.getAttribute('aria-controls')).toggleAttribute('inert', !active);
+      document
+        .getElementById(other.getAttribute('aria-controls'))
+        .toggleAttribute('inert', !active);
     });
   }),
 );
@@ -286,3 +288,165 @@ if (!reduced.matches && 'IntersectionObserver' in window) {
     .querySelectorAll('.project,.info h2,.steps li,.contact>div')
     .forEach((node) => observer.observe(node));
 }
+
+// The demo runs entirely in the browser. A single timer drives the visible conversation.
+function setupDemo() {
+  const examples = [
+    {
+      title: 'Фотостудия',
+      lines: [
+        'Можно снять студию завтра на час?',
+        'Да, зал с большими окнами свободен в 12:00 и 16:00. Когда вам удобно?',
+        'Давайте в 16:00. А фон есть?',
+        'Белый фон уже включён в цену. Зал за вами с 16:00 до 17:00.',
+      ],
+      result: 'Бронь в календаре студии',
+    },
+    {
+      title: 'Цветочная лавка',
+      lines: [
+        'Есть тюльпаны до 4 000 ₽?',
+        'Да, 15 розовых за 3 200 ₽ или 19 белых за 3 900 ₽. Какие добавить в корзину?',
+        'Розовые, пожалуйста. И открытку.',
+        'Готово! Открытка в подарок. Текст можно указать при оформлении.',
+      ],
+      result: 'Букет в корзине · 3 200 ₽',
+    },
+    {
+      title: 'Мебель на заказ',
+      lines: [
+        'Хочу шкаф в прихожую. Сколько стоит?',
+        'Уточните ширину ниши. Какие двери хотите, распашные или раздвижные?',
+        'Два метра. Раздвижные с зеркалом.',
+        'Передал детали мастеру. Он пришлёт расчёт в этот чат.',
+      ],
+      result: 'Заявка создана в CRM',
+    },
+  ];
+  const demo = document.querySelector('.demo');
+  const choices = document.querySelectorAll('.scenarios button');
+  const chat = demo.querySelector('.dialogue');
+  const status = demo.querySelector('.outcome span');
+  const playback = demo.querySelector('.playback');
+  const replay = demo.querySelector('.replay');
+  const dots = document.createElement('div');
+  dots.className = 'line typing';
+  dots.setAttribute('aria-hidden', 'true');
+  dots.append(...Array.from({ length: 3 }, () => document.createElement('i')));
+  let example,
+    index,
+    timer,
+    paused,
+    visible = false;
+  // Overlay the three transcripts to reserve enough room even after a resize.
+  for (const item of examples) {
+    const script = document.createElement('div');
+    script.className = 'script';
+    script.setAttribute('aria-hidden', 'true');
+    item.rows = item.lines.map((text, i) => {
+      const row = document.createElement('div');
+      row.className = i % 2 ? 'line' : 'line client';
+      const speaker = document.createElement('span');
+      speaker.className = 'visually-hidden';
+      speaker.textContent = i % 2 ? 'Агент. ' : 'Клиент. ';
+      row.append(speaker, text);
+      script.append(row);
+      return row;
+    });
+    item.script = script;
+    chat.append(script);
+  }
+  function message() {
+    example.rows[index++].classList.add('sent');
+  }
+  function advance() {
+    if (dots.isConnected) {
+      dots.remove();
+      message();
+    } else if (index % 2 === 1) {
+      example.rows[index].append(dots);
+    } else {
+      message();
+    }
+    update();
+  }
+  function update() {
+    clearTimeout(timer);
+    const finished = index === example.lines.length;
+    const playing = !finished && !paused && visible && !document.hidden;
+    demo.classList.toggle('playing', playing);
+    demo.classList.toggle('paused', paused);
+    demo.classList.toggle('finished', finished);
+    if (finished && document.activeElement === playback) replay.focus({ preventScroll: true });
+    playback.title = paused ? 'Продолжить диалог' : 'Пауза';
+    playback.setAttribute('aria-label', playback.title);
+    const label = finished
+      ? example.result
+      : paused
+        ? 'Диалог на паузе'
+        : dots.isConnected
+          ? 'Агент печатает…'
+          : 'Диалог с клиентом';
+    if (status.textContent !== label) status.textContent = label;
+    if (playing)
+      timer = setTimeout(
+        advance,
+        dots.isConnected ? 1140 : index === 1 ? 620 : index === 2 ? 2320 : 1150,
+      );
+  }
+  function start(next) {
+    dots.remove();
+    example?.script.setAttribute('aria-hidden', 'true');
+    example = next;
+    paused = false;
+    index = 0;
+    demo.querySelector('h3').textContent = example.title;
+    example.rows.forEach((row) => row.classList.remove('sent'));
+    example.script.removeAttribute('aria-hidden');
+    do {
+      message();
+    } while (reduced.matches && index < example.lines.length);
+    update();
+  }
+  choices.forEach((choice, i) => {
+    choice.onclick = () => {
+      choices.forEach((b) => b.setAttribute('aria-pressed', String(b === choice)));
+      start(examples[i]);
+    };
+  });
+  playback.onclick = () => {
+    paused = !paused;
+    update();
+  };
+  replay.onclick = () => start(example);
+  document.addEventListener('visibilitychange', update);
+  reduced.addEventListener('change', () => start(example));
+  start(examples[0]);
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver(
+      ([entry]) => {
+        visible = entry.isIntersecting && entry.intersectionRatio >= 0.35;
+        update();
+      },
+      { threshold: 0.35 },
+    ).observe(demo);
+  } else {
+    visible = true;
+    update();
+  }
+}
+setupDemo();
+
+const dataDialog = document.querySelector('.data-dialog');
+document.querySelector('.data-link').onclick = () => dataDialog.showModal();
+dataDialog.addEventListener('click', (event) => {
+  if (event.target !== dataDialog) return;
+  const rect = dataDialog.getBoundingClientRect();
+  if (
+    event.clientX < rect.left ||
+    event.clientX > rect.right ||
+    event.clientY < rect.top ||
+    event.clientY > rect.bottom
+  )
+    dataDialog.close();
+});
